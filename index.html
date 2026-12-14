@@ -81,14 +81,16 @@
     .spinner { width: 28px; height: 28px; border: 3px solid rgba(139,92,246,0.3); border-top-color: var(--accent-purple); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Studio View */
-    .studio-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
-    .studio-video-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
-    .studio-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-    .video-controls-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); font-size: 12px; gap: 4px; flex-wrap: wrap; }
-    .pill-ctrl { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 5px 9px; border-radius: 8px; font-size: 11.5px; cursor: pointer; }
-    .pill-ctrl.active { border-color: var(--accent-purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.15); }
-    .studio-scroll { flex: 1; overflow-y: auto; padding: 14px 14px 120px; display: flex; flex-direction: column; gap: 12px; }
+  /* Studio View - Cố định Video & Thẻ luyện câu, chỉ cuộn danh sách câu */
+  #view-studio { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .studio-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+  .studio-video-wrap { position: relative; width: 100%; padding-top: 46%; background: #000; flex-shrink: 0; }
+  .studio-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .video-controls-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); font-size: 12px; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+  .pill-ctrl { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
+  .pill-ctrl.active { border-color: var(--accent-purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.15); }
+  .studio-fixed-top { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
+  .studio-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 95px; display: flex; flex-direction: column; gap: 8px; }
 
     .active-sentence-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; }
     .sentence-counter { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
@@ -271,72 +273,64 @@
       </div>
     </div>
 
-    <div class="studio-scroll">
-      <div class="active-sentence-card">
-        <div class="sentence-counter">
-          <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
-          <span style="color:var(--accent-amber);font-size:11px;">📖 Chạm từ bất kỳ xem từ điển</span>
+   <div class="studio-fixed-top">
+    <div class="active-sentence-card" style="padding: 12px;">
+      <div class="sentence-counter" style="margin-bottom: 6px;">
+        <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
+        <span style="color:var(--accent-amber);font-size:11px;">📖 Chạm từ xem từ điển</span>
+      </div>
+      <div class="target-words" id="target-words" style="font-size: 17px; margin-bottom: 4px;"></div>
+      <div class="ipa-text" id="ipa-text" style="font-size: 12px; margin-bottom: 3px;"></div>
+      <div class="vi-text" id="vi-text" style="font-size: 13px;"></div>
+    </div>
+
+    <!-- BẢNG CHẤM ĐIỂM GỌN GÀNG -->
+    <div class="trancy-score-card hidden" id="score-card" style="padding: 10px 12px; gap: 8px;">
+      <div class="pace-header" style="align-items: center;">
+        <div>
+          <div class="pace-headline" id="pace-headline" style="font-size: 14px;">Nối từ để khớp người nói</div>
+          <div class="pace-advice" id="pace-advice" style="font-size: 11.5px; margin-top: 2px;">Bạn nói xong muộn hơn bản gốc 1.2 giây.</div>
         </div>
-        <div class="target-words" id="target-words"></div>
-        <div class="ipa-text" id="ipa-text"></div>
-        <div class="vi-text" id="vi-text"></div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+          <div class="score-pill-green" id="score-total" style="font-size: 14px; padding: 4px 10px;">90đ</div>
+          <span class="pace-tag" id="pace-tag" style="font-size: 10px; padding: 2px 8px;">Quá chậm</span>
+        </div>
       </div>
 
-      <!-- BẢNG CHẤM ĐIỂM & TỐC ĐỘ NÓI SO VỚI BẢN GỐC (Ảnh 1) -->
-      <div class="trancy-score-card hidden" id="score-card">
-        <div class="pace-header">
-          <div>
-            <div class="pace-subtitle">Lỗi cần sửa nhất</div>
-            <div class="pace-headline" id="pace-headline">Nối từ để khớp người nói</div>
-          </div>
-          <div class="score-pill-green" id="score-total">90</div>
-        </div>
+      <div class="metrics-grid" style="gap: 4px;">
+        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-acc" style="font-size: 12.5px;">94</div><div class="metric-name">Chính xác</div></div>
+        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-flu" style="font-size: 12.5px;">90</div><div class="metric-name">Trôi chảy</div></div>
+        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-comp" style="font-size: 12.5px;">95</div><div class="metric-name">Đầy đủ</div></div>
+        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-pros" style="font-size: 12.5px;">89</div><div class="metric-name">Ngữ điệu</div></div>
+      </div>
 
-        <div class="pace-badge-row">
-          <span class="pace-tag" id="pace-tag">Quá chậm</span>
-          <span class="pace-status-note" id="pace-status-note">● Cần sửa</span>
-        </div>
-
-        <div class="pace-advice" id="pace-advice">
-          Bạn nói xong muộn hơn bản gốc 1.2 giây. Hãy nhắm khoảng 4.5 giây.
-        </div>
-
-        <div class="metrics-grid">
-          <div class="metric-box"><div class="metric-val" id="m-acc">94</div><div class="metric-name">Độ chính xác</div></div>
-          <div class="metric-box"><div class="metric-val" id="m-flu">90</div><div class="metric-name">Độ trôi chảy</div></div>
-          <div class="metric-box"><div class="metric-val" id="m-comp">95</div><div class="metric-name">Độ đầy đủ</div></div>
-          <div class="metric-box"><div class="metric-val" id="m-pros">89</div><div class="metric-name">Ngữ điệu</div></div>
-        </div>
-
-         <div class="action-circles-row">
-          <div class="circle-action">
-            <div class="circle-score-num" id="score-bottom-num">90</div>
-            <span>Điểm</span>
-          </div>
-          <button class="circle-action" onclick="toggleRecording()">
-            <div class="circle-icon">↺</div>
-            <span>Thử lại</span>
-          </button>
-          <button class="circle-action" onclick="playUserRecording()">
-            <div class="circle-icon">🗣️</div>
-            <span>Tự nói</span>
-          </button>
-          <button class="circle-action" onclick="replaySentence()">
-            <div class="circle-icon" style="background: var(--accent-amber); color: #1a1208;">🔊</div>
-            <span>Nghe gốc</span>
-          </button>
-          <button class="circle-action" onclick="nextSentence()">
-            <div class="circle-icon">⏭</div>
-            <span>Tiếp</span>
-          </button>
-        </div>
-
-        <button class="btn-practice-wrong hidden" id="btn-practice-wrong" onclick="openWordDrill()">
-          🎙️ Luyện <span id="wrong-count-label">3</span> từ
+      <div class="action-circles-row" style="padding: 2px 0;">
+        <button class="circle-action" onclick="toggleRecording()">
+          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;">↺</div>
+          <span style="font-size:11px;">Thử lại</span>
+        </button>
+        <button class="circle-action" onclick="playUserRecording()">
+          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;">🗣️</div>
+          <span style="font-size:11px;">Tự nói</span>
+        </button>
+        <button class="circle-action" onclick="replaySentence()">
+          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;background:var(--accent-amber);color:#1a1208;">🔊</div>
+          <span style="font-size:11px;">Nghe gốc</span>
+        </button>
+        <button class="circle-action" onclick="nextSentence()">
+          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;">⏭</div>
+          <span style="font-size:11px;">Tiếp</span>
         </button>
       </div>
 
-      <div style="font-size:13px;font-weight:600;color:var(--text-secondary);">Kịch bản câu</div>
+      <button class="btn-practice-wrong hidden" id="btn-practice-wrong" onclick="openWordDrill()" style="padding: 8px; font-size: 13px;">
+        🎙️ Luyện <span id="wrong-count-label">3</span> từ sai
+      </button>
+    </div>
+  </div>
+
+  <div class="studio-scroll">
+    <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Danh sách câu (Cuộn tại đây)</div>
       <div id="sub-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
@@ -712,7 +706,7 @@ Return strictly valid JSON with this exact schema:
     openVideo(idx >= 0 ? idx : 0);
   };
 
- // ==================== YOUTUBE PLAYER FIX ====================
+// ==================== YOUTUBE PLAYER FIX ====================
 function startBoundsWatcher() {
   clearInterval(segmentTimer);
   segmentTimer = setInterval(() => {
@@ -729,7 +723,7 @@ function startBoundsWatcher() {
         clearInterval(segmentTimer);
       }
     }
-  }, 100);
+  }, 80);
 }
 
 function initOrLoadYT(videoId) {
@@ -756,7 +750,7 @@ function initOrLoadYT(videoId) {
           if (event.data === YT.PlayerState.PLAYING && currentVideo) {
             const s = currentVideo.sentences[currentSentenceIdx];
             const cur = player.getCurrentTime();
-            if (cur < s.start - 0.3 || cur >= s.end - 0.1) {
+            if (cur < s.start - 0.25 || cur >= s.end - 0.1) {
               player.seekTo(s.start, true);
             }
             startBoundsWatcher();
@@ -769,84 +763,86 @@ function initOrLoadYT(videoId) {
   }
 }
 
-  window.openVideo = (idx) => {
-    currentVideo = state.videos[idx];
-    currentSentenceIdx = state.progress.lastIdx[currentVideo.id] || 0;
-    state.progress.lastVideoId = currentVideo.id;
-    saveState();
+window.openVideo = (idx) => {
+  currentVideo = state.videos[idx];
+  currentSentenceIdx = state.progress.lastIdx[currentVideo.id] || 0;
+  state.progress.lastVideoId = currentVideo.id;
+  saveState();
 
-    switchView("view-studio");
-    document.getElementById("studio-title").textContent = currentVideo.title;
-    document.getElementById("total-idx").textContent = currentVideo.sentences.length;
+  switchView("view-studio");
+  document.getElementById("studio-title").textContent = currentVideo.title;
+  document.getElementById("total-idx").textContent = currentVideo.sentences.length;
 
-    loadSentence(currentSentenceIdx);
-    initOrLoadYT(currentVideo.videoId);
-  };
+  loadSentence(currentSentenceIdx);
+  initOrLoadYT(currentVideo.videoId);
+};
 
-  window.exitStudio = () => {
-    if (player && player.pauseVideo) player.pauseVideo();
-    clearInterval(segmentTimer);
-    switchView("view-home");
-  };
+window.exitStudio = () => {
+  if (player && player.pauseVideo) player.pauseVideo();
+  if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
+  clearInterval(segmentTimer);
+  switchView("view-home");
+};
 
-  function renderSubList() {
-    const box = document.getElementById("sub-list");
-    box.innerHTML = "";
-    const vScores = state.progress.scores[currentVideo.id] || {};
-    currentVideo.sentences.forEach((s, i) => {
-      const sc = vScores[i];
-      const div = document.createElement("div");
-      div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
-      div.onclick = () => loadSentence(i);
-      div.innerHTML = `
-        <div>
-          <div style="font-size:13px;font-weight:500;">${i + 1}. ${s.en}</div>
-          <div class="${showVi ? '' : 'hidden'}" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${s.vi}</div>
-        </div>
-        ${sc !== undefined ? `<span class="sub-score-tag">${sc}đ</span>` : ""}
-      `;
-      box.appendChild(div);
-    });
-  }
+function renderSubList() {
+  const box = document.getElementById("sub-list");
+  box.innerHTML = "";
+  const vScores = state.progress.scores[currentVideo.id] || {};
+  currentVideo.sentences.forEach((s, i) => {
+    const sc = vScores[i];
+    const div = document.createElement("div");
+    div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
+    div.onclick = () => loadSentence(i);
+    div.innerHTML = `
+      <div>
+        <div style="font-size:13px;font-weight:500;">${i + 1}. ${s.en}</div>
+        <div class="${showVi ? '' : 'hidden'}" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${s.vi}</div>
+      </div>
+      ${sc !== undefined ? `<span class="sub-score-tag">${sc}đ</span>` : ""}
+    `;
+    box.appendChild(div);
+  });
+}
 
-  function loadSentence(idx) {
-    currentSentenceIdx = idx;
-    state.progress.lastIdx[currentVideo.id] = idx;
-    saveState();
+function loadSentence(idx) {
+  currentSentenceIdx = idx;
+  state.progress.lastIdx[currentVideo.id] = idx;
+  saveState();
 
-    const s = currentVideo.sentences[idx];
-    document.getElementById("cur-idx").textContent = idx + 1;
-    document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
-    document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
-    document.getElementById("ipa-text").textContent = s.ipa;
-    document.getElementById("vi-text").textContent = s.vi;
-    document.getElementById("vi-text").classList.toggle("hidden", !showVi);
-    document.getElementById("score-card").classList.add("hidden");
+  const s = currentVideo.sentences[idx];
+  document.getElementById("cur-idx").textContent = idx + 1;
+  document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
+  document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
+  document.getElementById("ipa-text").textContent = s.ipa;
+  document.getElementById("vi-text").textContent = s.vi;
+  document.getElementById("vi-text").classList.toggle("hidden", !showVi);
+  document.getElementById("score-card").classList.add("hidden");
 
-    const wordsWrap = document.getElementById("target-words");
-    wordsWrap.innerHTML = "";
-    s.en.split(/\s+/).forEach(w => {
-      const span = document.createElement("span");
-      span.className = "word-token";
-      span.textContent = w;
-      span.onclick = () => openDictModal(w, s.en);
-      wordsWrap.appendChild(span);
-    });
-    renderSubList();
-    replaySentence();
-  }
+  const wordsWrap = document.getElementById("target-words");
+  wordsWrap.innerHTML = "";
+  s.en.split(/\s+/).forEach(w => {
+    const span = document.createElement("span");
+    span.className = "word-token";
+    span.textContent = w;
+    span.onclick = () => openDictModal(w, s.en);
+    wordsWrap.appendChild(span);
+  });
+  renderSubList();
+  replaySentence();
+}
 
-  window.adjustEndTime = (delta) => {
-    const s = currentVideo.sentences[currentSentenceIdx];
-    s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
-    document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
-    document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
-    saveState();
-    replaySentence();
-  };
-
-  window.replaySentence = () => {
+window.adjustEndTime = (delta) => {
   const s = currentVideo.sentences[currentSentenceIdx];
+  s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
+  document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
+  document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
+  saveState();
+  replaySentence();
+};
+
+window.replaySentence = () => {
+  const s = currentVideo.sentences[currentSentenceIdx];
+  if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
   if (player && typeof player.seekTo === "function") {
     player.seekTo(s.start, true);
     player.playVideo();
@@ -1006,17 +1002,19 @@ function initOrLoadYT(videoId) {
   }
 
   let userAudioPlayer = null;
+let userAudioPlayer = null;
 window.playUserRecording = () => {
   if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
   if (player && typeof player.pauseVideo === "function") player.pauseVideo();
   if (userAudioPlayer) {
     userAudioPlayer.pause();
     userAudioPlayer.currentTime = 0;
+    userAudioPlayer = null;
   }
   userAudioPlayer = new Audio(userAudioUrl);
+  userAudioPlayer.onended = () => { userAudioPlayer = null; };
   userAudioPlayer.play();
 };
-
   // ==================== CHẾ ĐỘ LUYỆN RIÊNG TỪNG TỪ BỊ SAI (NÂNG CẤP NGỮ ÂM) ====================
   let drillAlts = [];
 
