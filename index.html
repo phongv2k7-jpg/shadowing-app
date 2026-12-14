@@ -837,6 +837,10 @@ function loadSentence(idx) {
   replaySentence();
 }
 
+  const isSaved = (state.progress.bookmarks?.[currentVideo.id] || []).includes(idx);
+    const bmBtn = document.getElementById("bookmark-btn");
+    if (bmBtn) { bmBtn.textContent = isSaved ? "★ Đã lưu" : "☆ Lưu"; bmBtn.classList.toggle("active", isSaved); }
+  
 window.adjustEndTime = (delta) => {
   const s = currentVideo.sentences[currentSentenceIdx];
   s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
@@ -1323,6 +1327,54 @@ Return strictly valid JSON:
     document.getElementById("dict-backdrop").classList.add("hidden");
   };
 
+  // ==================== LƯU CÂU KHÓ & CHẾ ĐỘ LUYỆN NGHE ====================
+  let textMode = 0; // 0: Hiện đủ, 1: Ẩn nghĩa Việt & IPA, 2: Ẩn toàn bộ chữ (Luyện nghe)
+  window.cycleTextMode = () => {
+    textMode = (textMode + 1) % 3;
+    const btn = document.getElementById("blind-btn");
+    const wordsEl = document.getElementById("target-words");
+    const ipaEl = document.getElementById("ipa-text");
+    const viEl = document.getElementById("vi-text");
+
+    if (textMode === 0) {
+      btn.textContent = "👁️ Hiện chữ";
+      wordsEl.style.filter = "none";
+      ipaEl.classList.remove("hidden");
+      if (showVi) viEl.classList.remove("hidden");
+    } else if (textMode === 1) {
+      btn.textContent = "🔤 Chỉ tiếng Anh";
+      wordsEl.style.filter = "none";
+      ipaEl.classList.add("hidden");
+      viEl.classList.add("hidden");
+    } else {
+      btn.textContent = "🙈 Đang ẩn chữ";
+      wordsEl.style.filter = "blur(6px)";
+      ipaEl.classList.add("hidden");
+      viEl.classList.add("hidden");
+    }
+  };
+
+  window.toggleBookmark = () => {
+    if (!state.progress.bookmarks) state.progress.bookmarks = {};
+    if (!state.progress.bookmarks[currentVideo.id]) state.progress.bookmarks[currentVideo.id] = [];
+    const list = state.progress.bookmarks[currentVideo.id];
+    const pos = list.indexOf(currentSentenceIdx);
+    const btn = document.getElementById("bookmark-btn");
+
+    if (pos >= 0) {
+      list.splice(pos, 1);
+      btn.textContent = "☆ Lưu";
+      btn.classList.remove("active");
+      showToast("Đã bỏ lưu câu này");
+    } else {
+      list.push(currentSentenceIdx);
+      btn.textContent = "★ Đã lưu";
+      btn.classList.add("active");
+      showToast("★ Đã lưu câu vào mục ôn tập!");
+    }
+    saveState();
+  };
+  
   renderVideoList();
 </script>
 </body>
