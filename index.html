@@ -982,7 +982,34 @@ Return strictly valid JSON with this exact schema:
     new Audio(userAudioUrl).play();
   };
 
-  // ==================== CHẾ ĐỘ LUYỆN RIÊNG TỪNG TỪ BỊ SAI (Video mẫu) ====================
+  // ==================== CHẾ ĐỘ LUYỆN RIÊNG TỪNG TỪ BỊ SAI (NÂNG CẤP NGỮ ÂM) ====================
+  let drillAlts = [];
+
+  function phoneticKey(w) {
+    return w.toLowerCase()
+      .replace(/[^a-z]/g, "")
+      .replace(/^(th|dh)/, "d")
+      .replace(/ph/g, "f")
+      .replace(/[ckq]/g, "k")
+      .replace(/z/g, "s")
+      .replace(/v/g, "f")
+      .replace(/(.)\1+/g, "$1");
+  }
+
+  function calcPhoneticSimilarity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 100;
+    const pa = phoneticKey(a), pb = phoneticKey(b);
+    if (pa === pb) return 92;
+    const maxLen = Math.max(pa.length, pb.length);
+    if (maxLen === 0) return 0;
+    let matches = 0;
+    for (let i = 0; i < Math.min(pa.length, pb.length); i++) {
+      if (pa[i] === pb[i]) matches++;
+    }
+    return Math.round((matches / maxLen) * 100);
+  }
+
   window.openWordDrill = async () => {
     if (!wrongWordsList.length) return;
     drillIdx = 0;
@@ -991,6 +1018,7 @@ Return strictly valid JSON with this exact schema:
   };
 
   window.closeWordDrill = () => {
+    if (isDrillRecording && drillRec) drillRec.stop();
     document.getElementById("word-drill-modal").classList.add("hidden");
   };
 
@@ -998,7 +1026,7 @@ Return strictly valid JSON with this exact schema:
     const next = drillIdx + delta;
     if (next >= 0 && next < wrongWordsList.length) loadDrillWord(next);
     else if (next >= wrongWordsList.length) {
-      showToast("🎉 Bạn đã luyện xong tất cả từ sai!");
+      showToast("🎉 Bạn đã hoàn thành luyện phát âm các từ!");
       closeWordDrill();
     }
   };
@@ -1013,7 +1041,6 @@ Return strictly valid JSON with this exact schema:
     document.getElementById("drill-result-box").classList.add("hidden");
     document.getElementById("drill-next-btn").classList.add("hidden");
 
-    // Lấy IPA từ Free Dictionary API
     try {
       const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
       if (res.ok) {
@@ -1040,16 +1067,31 @@ Return strictly valid JSON with this exact schema:
     if (!isDrillRecording) {
       isDrillRecording = true;
       drillSpoken = "";
+      drillAlts = [];
       btn.classList.add("recording");
       btn.textContent = "⏹";
-      hint.textContent = "● Hãy đọc rõ từ này...";
+      hint.textContent = "● Đang nghe... Hãy đọc to từ này";
 
       drillRec = new SpeechRec();
       drillRec.lang = "en-US";
       drillRec.interimResults = false;
+      drillRec.maxAlternatives = 5;
+
       drillRec.onresult = (e) => {
-        drillSpoken = e.results[0][0].transcript.trim().toLowerCase().replace(/[^a-z']/g, "");
+        const res = e.results[0];
+        drillAlts = Array.from(res).map(alt =>
+          alt.transcript.trim().toLowerCase().replace(/[^a-z\s']/g, "")
+        ).filter(Boolean);
+        drillSpoken = drillAlts[0] || "";
       };
+
+      drillRec.onerror = () => {
+        isDrillRecording = false;
+        btn.classList.remove("recording");
+        btn.textContent = "🎙️";
+        hint.textContent = "Nhấn để ghi âm";
+      };
+
       drillRec.onend = () => {
         isDrillRecording = false;
         btn.classList.remove("recording");
@@ -1064,22 +1106,42 @@ Return strictly valid JSON with this exact schema:
   };
 
   function evaluateDrillWord() {
-    const target = wrongWordsList[drillIdx].toLowerCase();
+    const target = wrongWordsList[drillIdx].toLowerCase().replace(/[^a-z']/g, "");
     const resBox = document.getElementById("drill-result-box");
     const title = document.getElementById("drill-feedback-title");
     const nextBtn = document.getElementById("drill-next-btn");
 
-    document.getElementById("drill-spoken-val").textContent = `"${drillSpoken || "(Không nghe rõ)"}"`;
+    // Kiểm tra trong 5 phương án nhận diện & độ tương đồng ngữ âm
+    let bestMatch = drillSpoken;
+    let bestScore = 0;
+
+    const candidates = drillAlts.length ? drillAlts : [drillSpoken];
+    candidates.forEach(phrase => {
+      phrase.split(/\s+/).forEach(w => {
+        const sim = calcPhoneticSimilarity(w, target);
+        if (sim > bestScore) {
+          bestScore = sim;
+          bestMatch = w;
+        }
+      });
+    });
+
+    const isPass = bestScore >= 75;
+    document.getElementById("drill-spoken-val").textContent = isPass
+      ? `"${target}" (Khớp ${bestScore}%)`
+      : `"${bestMatch || "(Chưa nghe rõ)"}"`;
     document.getElementById("drill-target-val").textContent = `"${target}"`;
 
-    if (drillSpoken === target || drillSpoken.includes(target)) {
-      title.textContent = "✅ Xuất sắc! Phát âm như người bản xứ.";
+    if (isPass) {
+      title.textContent = "✅ Xuất sắc! Phát âm chuẩn xác.";
       title.style.color = "#4ade80";
+      nextBtn.textContent = "Từ tiếp theo ›";
       nextBtn.classList.remove("hidden");
     } else {
-      title.textContent = "✖ Tiếp tục luyện tập. Hãy chú ý từng âm.";
-      title.style.color = "#f87171";
-      nextBtn.classList.add("hidden");
+      title.textContent = `⚠️ Gần đúng (${bestScore}%) — Thử nhấn mạnh lại âm tiết hoặc bấm Bỏ qua nếu thấy đã chuẩn.`;
+      title.style.color = "#fbbf24";
+      nextBtn.textContent = "✓ Xác nhận đạt ›";
+      nextBtn.classList.remove("hidden");
     }
     resBox.classList.remove("hidden");
   }
