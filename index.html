@@ -81,16 +81,20 @@
     .spinner { width: 28px; height: 28px; border: 3px solid rgba(139,92,246,0.3); border-top-color: var(--accent-purple); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Studio View - Cố định Video & Thẻ luyện câu ở trên, chỉ cuộn danh sách câu ở dưới */
-    #view-studio { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    /* Studio View - Cố định Video trên cùng, chia 2 Tab cuộn mượt bên dưới */
+    #view-studio { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
     .studio-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
-    .studio-video-wrap { position: relative; width: 100%; padding-top: 46%; background: #000; flex-shrink: 0; }
+    .studio-video-wrap { position: relative; width: 100%; padding-top: 44%; background: #000; flex-shrink: 0; }
     .studio-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
     .video-controls-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); font-size: 12px; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
     .pill-ctrl { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
     .pill-ctrl.active { border-color: var(--accent-purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.15); }
-    .studio-fixed-top { padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
-    .studio-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 95px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* 2 Tabs Bar & Scroll Panels */
+    .studio-tabs { display: flex; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+    .studio-tab-btn { flex: 1; padding: 9px 8px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .studio-tab-btn.active { color: var(--accent-amber); border-bottom-color: var(--accent-amber); background: rgba(229, 169, 109, 0.06); }
+    .studio-tab-panel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px 110px; display: flex; flex-direction: column; gap: 10px; }
 
     .active-sentence-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; }
     .sentence-counter { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; gap: 6px; }
@@ -104,7 +108,7 @@
     .ipa-text { font-size: 12px; color: var(--accent-amber); margin-bottom: 3px; }
     .vi-text { font-size: 13px; color: var(--text-secondary); line-height: 1.35; }
 
-    /* Pace & Trancy Score Card */
+    /* Score Card */
     .trancy-score-card { background: #142220; border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .pace-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .pace-headline { font-size: 14px; font-weight: 700; color: #f4f4f6; }
@@ -242,7 +246,7 @@
         <b>Tính năng thông minh:</b><br/>
         • AI tự nghe và ngắt trọn vẹn theo câu nói tự nhiên của nhân vật (không cắt vụn câu ghép).<br/>
         • Chạm vào bất kỳ từ nào trong câu để tra từ điển mini (IPA, từ loại, nghĩa & ví dụ).<br/>
-        • Đo tốc độ nói thực tế so với bản gốc và mở phòng luyện riêng các từ đọc sai.
+        • Chấm điểm nhẹ nhàng theo độ chuẩn từ, kèm luyện riêng từng từ sai tự động chuyển câu.
       </div>
     </div>
   </div>
@@ -269,8 +273,14 @@
       </div>
     </div>
 
-    <!-- NỬA TRÊN CỐ ĐỊNH: THẺ CÂU + BẢNG ĐIỂM -->
-    <div class="studio-fixed-top">
+    <!-- THANH CHUYỂN 2 TAB -->
+    <div class="studio-tabs">
+      <button class="studio-tab-btn active" id="tab-btn-practice" onclick="switchStudioTab('practice')">🎙️ Luyện Shadowing</button>
+      <button class="studio-tab-btn" id="tab-btn-list" onclick="switchStudioTab('list')">📜 Danh sách câu (<span id="tab-list-count">0</span>)</button>
+    </div>
+
+    <!-- TAB 1: THẺ CÂU + BẢNG ĐIỂM (CUỘN THOẢI MÁI KHÔNG BỊ CHE NÚT) -->
+    <div class="studio-tab-panel" id="studio-panel-practice">
       <div class="active-sentence-card">
         <div class="sentence-counter">
           <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
@@ -284,16 +294,16 @@
         <div class="vi-text" id="vi-text"></div>
       </div>
 
-      <!-- BẢNG CHẤM ĐIỂM GỌN GÀNG -->
+      <!-- BẢNG CHẤM ĐIỂM -->
       <div class="trancy-score-card hidden" id="score-card">
         <div class="pace-header">
           <div>
-            <div class="pace-headline" id="pace-headline">Nối từ để khớp người nói</div>
-            <div class="pace-advice" id="pace-advice">Bạn nói xong muộn hơn bản gốc 1.2 giây.</div>
+            <div class="pace-headline" id="pace-headline">Phát âm rất tốt</div>
+            <div class="pace-advice" id="pace-advice">Tham khảo nhịp độ: Khớp với bản gốc.</div>
           </div>
           <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
             <div class="score-pill-green" id="score-total">90đ</div>
-            <span class="pace-tag" id="pace-tag">Quá chậm</span>
+            <span class="pace-tag" id="pace-tag">Nhịp tham khảo</span>
           </div>
         </div>
 
@@ -329,9 +339,12 @@
       </div>
     </div>
 
-    <!-- NỬA DƯỚI CUỘN ĐỘC LẬP: DANH SÁCH CÂU -->
-    <div class="studio-scroll">
-      <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Danh sách câu (Chạm từ phía trên để xem từ điển)</div>
+    <!-- TAB 2: DANH SÁCH CÂU & TÌM KIẾM NHANH -->
+    <div class="studio-tab-panel hidden" id="studio-panel-list">
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="studio-sub-search" placeholder="🔍 Tìm nội dung câu..." oninput="renderSubList()" style="flex:1;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:10px;padding:8px 12px;color:var(--text-primary);font-size:13px;outline:none;" />
+        <button class="pill-ctrl" id="filter-bm-btn" onclick="toggleBookmarkFilter()">★ Đã lưu</button>
+      </div>
       <div id="sub-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
@@ -465,9 +478,9 @@
   let isRecording = false, mediaRecorder = null, audioChunks = [], userAudioUrl = null, recognition = null, recognizedText = "";
   let recordStartTime = 0, userAudioPlayer = null, audioCountdownTimer = null;
 
-  // Wrong Words Drill State
+  // Wrong Words Drill & UI State
   let wrongWordsList = [], drillIdx = 0, isDrillRecording = false, drillRec = null, drillSpoken = "", drillAlts = [];
-  let dictCache = {}, currentDictWord = "", textMode = 0;
+  let dictCache = {}, currentDictWord = "", textMode = 0, onlyBookmarked = false;
 
   document.getElementById("gemini-key-input").value = localStorage.getItem("shadowtube_gemini_key") || "";
   window.saveApiKey = () => {
@@ -772,6 +785,7 @@ Return strictly valid JSON with this exact schema:
     saveState();
 
     switchView("view-studio");
+    switchStudioTab("practice");
     document.getElementById("studio-title").textContent = currentVideo.title;
     document.getElementById("total-idx").textContent = currentVideo.sentences.length;
 
@@ -787,17 +801,49 @@ Return strictly valid JSON with this exact schema:
     switchView("view-home");
   };
 
-  function renderSubList() {
+  // ==================== 2 TABS & SUBTITLE LIST ====================
+  window.switchStudioTab = (tab) => {
+    const isPractice = tab === "practice";
+    document.getElementById("studio-panel-practice").classList.toggle("hidden", !isPractice);
+    document.getElementById("studio-panel-list").classList.toggle("hidden", isPractice);
+    document.getElementById("tab-btn-practice").classList.toggle("active", isPractice);
+    document.getElementById("tab-btn-list").classList.toggle("active", !isPractice);
+    if (!isPractice) {
+      renderSubList();
+      const activeEl = document.querySelector("#sub-list .sub-item.active");
+      if (activeEl) activeEl.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  };
+
+  window.toggleBookmarkFilter = () => {
+    onlyBookmarked = !onlyBookmarked;
+    document.getElementById("filter-bm-btn").classList.toggle("active", onlyBookmarked);
+    renderSubList();
+  };
+
+  window.renderSubList = () => {
     const box = document.getElementById("sub-list");
+    if (!box || !currentVideo) return;
     box.innerHTML = "";
+    const countEl = document.getElementById("tab-list-count");
+    if (countEl) countEl.textContent = currentVideo.sentences.length;
+
+    const q = (document.getElementById("studio-sub-search")?.value || "").toLowerCase();
     const vScores = state.progress.scores[currentVideo.id] || {};
     const bookmarks = state.progress.bookmarks?.[currentVideo.id] || [];
+
     currentVideo.sentences.forEach((s, i) => {
-      const sc = vScores[i];
       const isBm = bookmarks.includes(i);
+      if (onlyBookmarked && !isBm) return;
+      if (q && !s.en.toLowerCase().includes(q) && !s.vi.toLowerCase().includes(q)) return;
+
+      const sc = vScores[i];
       const div = document.createElement("div");
       div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
-      div.onclick = () => loadSentence(i);
+      div.onclick = () => {
+        loadSentence(i);
+        switchStudioTab("practice");
+      };
       div.innerHTML = `
         <div>
           <div style="font-size:13px;font-weight:500;">${isBm ? "★ " : ""}${i + 1}. ${s.en}</div>
@@ -807,7 +853,7 @@ Return strictly valid JSON with this exact schema:
       `;
       box.appendChild(div);
     });
-  }
+  };
 
   function loadSentence(idx) {
     currentSentenceIdx = idx;
@@ -887,14 +933,14 @@ Return strictly valid JSON with this exact schema:
   window.toggleVi = () => {
     showVi = !showVi;
     document.getElementById("toggle-vi-btn").textContent = showVi ? "Dịch: Bật" : "Dịch: Tắt";
-    document.getElementById("vi-text").classList.toggle("hidden", !showVi);
+    document.getElementById("vi-text").classList.toggle("hidden", !showVi || textMode > 0);
     renderSubList();
   };
 
   window.prevSentence = () => { if (currentSentenceIdx > 0) loadSentence(currentSentenceIdx - 1); };
   window.nextSentence = () => { if (currentSentenceIdx < currentVideo.sentences.length - 1) loadSentence(currentSentenceIdx + 1); };
 
-  // ==================== CHẤM ĐIỂM + ĐO TỐC ĐỘ NÓI + TỰ ĐỘNG PHÁT LẠI ====================
+  // ==================== CHẤM ĐIỂM THÂN THIỆN + TỐC ĐỘ CHỈ NHẬN XÉT THAM KHẢO ====================
   window.toggleRecording = async () => {
     if (!isRecording) {
       try {
@@ -957,32 +1003,31 @@ Return strictly valid JSON with this exact schema:
       }
     });
 
+    // Tính điểm dựa trên mức độ đọc đúng từ (không trừ điểm tốc độ)
     const acc = Math.round((matched / targetWords.length) * 100);
     const comp = Math.min(100, Math.round((spokenClean.length / targetWords.length) * 100));
-    const pacePenalty = Math.min(25, Math.round(Math.abs(diff) * 4));
-    const flu = acc > 0 ? Math.max(45, Math.min(98, 96 - pacePenalty)) : 40;
-    const pros = acc > 0 ? Math.max(55, acc - 2) : 45;
-    const total = Math.round((acc * 0.45) + (comp * 0.25) + (flu * 0.15) + (pros * 0.15));
+    const flu = acc > 0 ? Math.min(100, Math.max(72, Math.round(acc * 0.92 + 8))) : 55;
+    const pros = acc > 0 ? Math.min(100, Math.max(75, Math.round(acc * 0.94 + 6))) : 60;
+    const total = Math.round((acc * 0.55) + (comp * 0.20) + (flu * 0.15) + (pros * 0.10));
 
+    // Tốc độ chỉ nhận xét tham khảo vui
     const paceTag = document.getElementById("pace-tag");
     const paceHeadline = document.getElementById("pace-headline");
     const paceAdvice = document.getElementById("pace-advice");
 
+    paceHeadline.textContent = total >= 80 ? "Phát âm rất tốt!" : (total >= 50 ? "Khá ổn, luyện thêm vài từ đỏ nhé" : "Thử đọc chậm từng từ nhé");
     paceTag.classList.remove("fast", "good");
     if (diff > 0.8) {
-      paceTag.textContent = "Quá chậm";
-      paceHeadline.textContent = "Nối từ để khớp người nói";
-      paceAdvice.textContent = `Bạn nói xong muộn hơn bản gốc ${diff.toFixed(1)} giây. Hãy nhắm khoảng ${targetDuration.toFixed(1)} giây.`;
+      paceTag.textContent = "Nhịp từ tốn";
+      paceAdvice.textContent = `Tham khảo nhịp độ: Bạn nói chậm hơn bản gốc ${diff.toFixed(1)}s (đọc chậm giúp rõ âm rất tốt cho người mới).`;
     } else if (diff < -0.8) {
-      paceTag.textContent = "Quá nhanh";
+      paceTag.textContent = "Nhịp nhanh";
       paceTag.classList.add("fast");
-      paceHeadline.textContent = "Giữ nhịp ngắt nghỉ tự nhiên";
-      paceAdvice.textContent = `Bạn nói nhanh hơn bản gốc ${Math.abs(diff).toFixed(1)} giây. Hãy nhắm khoảng ${targetDuration.toFixed(1)} giây.`;
+      paceAdvice.textContent = `Tham khảo nhịp độ: Bạn nói nhanh hơn bản gốc ${Math.abs(diff).toFixed(1)}s (bản gốc dài ${targetDuration.toFixed(1)}s).`;
     } else {
-      paceTag.textContent = "Tốc độ chuẩn";
+      paceTag.textContent = "Nhịp khớp gốc";
       paceTag.classList.add("good");
-      paceHeadline.textContent = "Nhịp độ khớp với người bản xứ";
-      paceAdvice.textContent = `Thời lượng nói (${userDuration.toFixed(1)}s) khớp với bản gốc (${targetDuration.toFixed(1)}s).`;
+      paceAdvice.textContent = `Tham khảo nhịp độ: Thời lượng nói của bạn (${userDuration.toFixed(1)}s) khớp với bản gốc (${targetDuration.toFixed(1)}s).`;
     }
 
     if (!state.progress.scores[currentVideo.id]) state.progress.scores[currentVideo.id] = {};
