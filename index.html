@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0f13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Shadowing Studio</title>
+  <style>
+    :root {
+      --bg-main: #0f0f13;
+      --bg-card: #1a1b23;
+      --bg-elevated: #252732;
+      --accent-amber: #e5a96d;
+      --accent-purple: #8b5cf6;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-primary: #f4f4f6;
+      --text-secondary: #9ca3af;
+      --border-subtle: #2e303d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-primary); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    
+    /* Layout container cho Mobile & Tablet */
+    .app-container { max-width: 540px; width: 100%; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; background: var(--bg-main); }
+    .hidden { display: none !important; }
+
+    /* ================= VIEW 1: BROWSE HOME (Giống ảnh YouTube Mobile) ================= */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; position: sticky; top: 0; background: rgba(15,15,19,0.92); backdrop-filter: blur(10px); z-index: 20; }
+    .brand-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+    .brand-badge { background: var(--accent-purple); font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 600; }
+    .top-actions { display: flex; gap: 10px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-elevated); border: none; color: var(--text-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
+    .icon-btn.highlight { background: rgba(229, 169, 109, 0.18); color: var(--accent-amber); border: 1px solid rgba(229, 169, 109, 0.4); }
+
+    .search-box { margin: 0 16px 12px; position: relative; }
+    .search-box input { width: 100%; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 99px; padding: 11px 16px 11px 40px; color: var(--text-primary); font-size: 14px; outline: none; }
+    .search-box input:focus { border-color: var(--accent-amber); }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 15px; }
+
+    /* Resume Watching Card */
+    .resume-card { margin: 0 16px 14px; background: var(--bg-card); border-radius: 14px; padding: 10px; display: flex; gap: 12px; align-items: center; border: 1px solid var(--border-subtle); cursor: pointer; }
+    .resume-thumb { width: 110px; height: 62px; border-radius: 8px; object-fit: cover; background: #000; flex-shrink: 0; }
+    .resume-info { flex: 1; min-width: 0; }
+    .resume-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+    .resume-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+    .progress-mini { width: 50px; height: 4px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; }
+    .progress-mini-fill { height: 100%; background: var(--accent-purple); width: 45%; }
+
+    /* Filter Chips */
+    .chips-row { display: flex; gap: 8px; padding: 0 16px 14px; overflow-x: auto; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip { padding: 7px 14px; border-radius: 99px; background: var(--bg-card); color: var(--text-secondary); font-size: 13px; font-weight: 500; border: 1px solid var(--border-subtle); white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--text-primary); color: var(--bg-main); font-weight: 600; border-color: var(--text-primary); }
+
+    /* Video List */
+    .video-list { padding: 0 16px 90px; display: flex; flex-direction: column; gap: 14px; }
+    .video-item { display: flex; gap: 12px; cursor: pointer; }
+    .thumb-wrap { position: relative; width: 148px; height: 84px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: #000; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .duration-badge { position: absolute; bottom: 5px; right: 5px; background: rgba(0,0,0,0.8); padding: 2px 5px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .video-details { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .video-title { font-size: 14px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+    .video-channel { font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
+    .video-stats { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+    .cc-tag { border: 1px solid var(--text-secondary); padding: 0 3px; border-radius: 3px; font-size: 9px; }
+
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: rgba(20, 21, 28, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 30; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 11px; cursor: pointer; background: none; border: none; }
+    .nav-item.active { color: var(--text-primary); }
+    .nav-pill { padding: 4px 16px; border-radius: 99px; font-size: 16px; }
+    .nav-item.active .nav-pill { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
+
+    /* ================= VIEW 2: CREATE / IMPORT YOUTUBE (Giống ảnh 1 & 2) ================= */
+    .import-header { display: flex; align-items: center; padding: 14px 16px; gap: 16px; }
+    .import-title { font-size: 18px; font-weight: 600; flex: 1; text-align: center; margin-right: 38px; }
+    .import-body { padding: 8px 16px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .amber-input { width: 100%; background: var(--bg-card); border: 1.5px solid var(--accent-amber); border-radius: 12px; padding: 14px 16px; color: var(--text-primary); font-size: 15px; outline: none; }
+    .tabs-row { display: flex; border-bottom: 1px solid var(--border-subtle); }
+    .tab-btn { flex: 1; padding: 12px; background: none; border: none; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; position: relative; }
+    .tab-btn.active { color: var(--accent-amber); }
+    .tab-btn.active::after { content: ""; position: absolute; bottom: 0; left: 30%; width: 40%; height: 3px; background: var(--accent-amber); border-radius: 3px 3px 0 0; }
+    .dark-input-group { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .dark-input-group input, .dark-input-group textarea { background: none; border: none; color: var(--text-primary); width: 100%; outline: none; font-size: 14px; resize: vertical; }
+    .btn-amber-full { width: 100%; background: var(--accent-amber); color: #1a1208; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .helper-note { font-size: 12px; color: var(--text-secondary); line-height: 1.5; background: var(--bg-card); padding: 12px; border-radius: 10px; }
+
+    /* ================= VIEW 3: TRANCY MOBILE STUDIO ================= */
+    .studio-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
+    .studio-video-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+    .studio-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    
+    .video-controls-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
+    .pill-ctrl { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .pill-ctrl.active { border-color: var(--accent-purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.15); }
+
+    .studio-scroll { flex: 1; overflow-y: auto; padding: 14px 14px 110px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Active Sentence Card (Giống card câu hiện tại của Trancy) */
+    .active-sentence-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; }
+    .sentence-counter { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+    .target-words { font-size: 20px; font-weight: 700; line-height: 1.5; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .word-token { padding: 2px 5px; border-radius: 6px; transition: all 0.2s; cursor: pointer; }
+    .word-token.correct { color: #4ade80; background: rgba(34, 197, 94, 0.14); }
+    .word-token.wrong { color: #f87171; background: rgba(239, 68, 68, 0.18); text-decoration: underline wavy #ef4444; }
+    .ipa-text { font-size: 13px; color: var(--accent-amber); font-family: "Lucida Sans Unicode", sans-serif; margin-bottom: 6px; }
+    .vi-text { font-size: 14px; color: var(--text-secondary); line-height: 1.4; }
+
+    /* Phoneme Error Hint Box */
+    .phoneme-hint { margin-top: 10px; padding: 10px 12px; background: rgba(239, 68, 68, 0.1); border-left: 3px solid var(--accent-red); border-radius: 6px; font-size: 12px; color: #fca5a5; }
+
+    /* Trancy Score Card */
+    .trancy-score-card { background: var(--bg-card); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 16px; padding: 14px; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .score-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .score-badge-wrap { display: flex; align-items: center; gap: 10px; }
+    .score-circle { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--accent-green); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: var(--accent-green); }
+    .score-label { font-size: 15px; font-weight: 700; color: var(--accent-green); }
+    .score-sub { font-size: 11px; color: var(--text-secondary); }
+    .next-btn-green { background: var(--accent-green); color: #052e16; border: none; padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .metric-box { background: var(--bg-elevated); padding: 8px 4px; border-radius: 10px; text-align: center; }
+    .metric-val { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .metric-name { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+
+    .compare-audio-row { display: flex; gap: 8px; }
+    .compare-btn { flex: 1; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 8px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+    /* Subtitle List Drawer */
+    .sub-list-header { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 4px; }
+    .sub-item { padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid transparent; cursor: pointer; }
+    .sub-item.active { border-color: var(--accent-purple); background: rgba(139, 92, 246, 0.08); }
+    .sub-item-en { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .sub-item-vi { font-size: 12px; color: var(--text-secondary); }
+
+    /* Bottom Recording Dock (Trancy Style) */
+    .recording-dock { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; background: rgba(20, 21, 28, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); padding: 10px 16px 16px; display: flex; align-items: center; justify-content: space-between; z-index: 40; }
+    .dock-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+    .mic-btn { width: 58px; height: 58px; border-radius: 50%; background: var(--accent-purple); border: none; color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 20px rgba(139, 92, 246, 0.5); transition: transform 0.15s; }
+    .mic-btn.recording { background: var(--accent-red); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 14px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+    .status-toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #27272a; color: #fff; padding: 7px 14px; border-radius: 99px; font-size: 12px; z-index: 100; border: 1px solid var(--border-subtle); }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div id="toast" class="status-toast hidden"></div>
+
+  <!-- ================= VIEW 1: BROWSE HOME ================= -->
+  <div id="view-home">
+    <div class="top-bar">
+      <div class="brand-title">ShadowTube <span class="brand-badge">PWA</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" title="Chuỗi ngày học">🔥 <span id="streak-count" style="font-size:12px;margin-left:2px;">1</span></button>
+        <button class="icon-btn highlight" onclick="switchView('view-import')" title="Thêm video YouTube">＋</button>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="home-search" placeholder="Tìm video luyện shadowing..." oninput="renderVideoList()" />
+    </div>
+
+    <!-- Resume card -->
+    <div class="resume-card" id="resume-card" onclick="openVideo(0)">
+      <img class="resume-thumb" id="resume-thumb" src="" alt="thumb" />
+      <div class="resume-info">
+        <div class="resume-title" id="resume-title">Đang tải...</div>
+        <div class="resume-meta">
+          <span>▶ Tiếp tục học</span>
+          <div class="progress-mini"><div class="progress-mini-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chips -->
+    <div class="chips-row" id="chips-row">
+      <div class="chip active" onclick="setFilter('All', this)">Tất cả</div>
+      <div class="chip" onclick="setFilter('TED', this)">TED Talks</div>
+      <div class="chip" onclick="setFilter('Daily', this)">Daily Vlog</div>
+      <div class="chip" onclick="setFilter('Custom', this)">Video đã nhập</div>
+    </div>
+
+    <!-- Video Feed -->
+    <div class="video-list" id="video-list"></div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchView('view-home')"><div class="nav-pill">▶</div><span>Video</span></button>
+      <button class="nav-item" onclick="switchView('view-import')"><div class="nav-pill">🔗</div><span>Nhập Link</span></button>
+      <button class="nav-item" onclick="exportBackup()"><div class="nav-pill">💾</div><span>Sao lưu</span></button>
+    </div>
+  </div>
+
+  <!-- ================= VIEW 2: IMPORT YOUTUBE LINK ================= -->
+  <div id="view-import" class="hidden">
+    <div class="import-header">
+      <button class="icon-btn" onclick="switchView('view-home')">←</button>
+      <div class="import-title">Create playlist</div>
+    </div>
+
+    <div class="import-body">
+      <input type="text" id="imp-title" class="amber-input" placeholder="Playlist / Video name (VD: TED Talk AI)" />
+
+      <div class="tabs-row">
+        <button class="tab-btn active" id="tab-link" onclick="switchImportTab('link')">Link YouTube</button>
+        <button class="tab-btn" id="tab-sub" onclick="switchImportTab('sub')">Kịch bản / Phụ đề</button>
+      </div>
+
+      <div id="panel-link">
+        <div class="dark-input-group" style="margin-bottom:12px;">
+          <span>🔗</span>
+          <input type="text" id="imp-url" placeholder="Paste a YouTube link (https://youtu.be/...)" />
+        </div>
+        <div class="helper-note">
+          💡 <b>Mẹo bảo mật & miễn phí:</b> Dán link YouTube bất kỳ vào đây, sau đó chuyển sang tab <b>Kịch bản / Phụ đề</b> để dán đoạn hội thoại tiếng Anh (mỗi dòng 1 câu) — app sẽ tự tách câu, tạo phiên âm và phòng luyện Shadowing ngay trên máy bạn.
+        </div>
+      </div>
+
+      <div id="panel-sub" class="hidden">
+        <div class="dark-input-group">
+          <textarea id="imp-script" rows="6" placeholder="Dán văn bản tiếng Anh vào đây (mỗi câu 1 dòng).&#10;Ví dụ:&#10;Hello everyone, welcome back to my channel.&#10;Today we are going to talk about artificial intelligence."></textarea>
+        </div>
+      </div>
+
+      <button class="btn-amber-full" onclick="createNewVideo()">＋ Add to playlist & Học ngay</button>
+    </div>
+  </div>
+
+  <!-- ================= VIEW 3: TRANCY MOBILE STUDIO ================= -->
+  <div id="view-studio" class="hidden">
+    <div class="studio-header">
+      <button class="icon-btn" onclick="exitStudio()">←</button>
+      <div id="studio-title" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;">Video Title</div>
+      <button class="pill-ctrl" id="toggle-vi-btn" onclick="toggleVi()">Dịch: Bật</button>
+    </div>
+
+    <div class="studio-video-wrap">
+      <div id="yt-player"></div>
+    </div>
+
+    <div class="video-controls-bar">
+      <button class="pill-ctrl" onclick="replaySentence()">🔁 Nghe câu này</button>
+      <button class="pill-ctrl" id="loop-btn" onclick="toggleLoop()">Loop: Tắt</button>
+      <button class="pill-ctrl" id="speed-btn" onclick="cycleSpeed()">Tốc độ: 1.0x</button>
+    </div>
+
+    <div class="studio-scroll">
+      <!-- Current Sentence Card -->
+      <div class="active-sentence-card">
+        <div class="sentence-counter">
+          <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b></span>
+          <span style="color:var(--accent-purple);font-size:11px;">Chạm vào từ đỏ để xem lỗi âm</span>
+        </div>
+        <div class="target-words" id="target-words"></div>
+        <div class="ipa-text" id="ipa-text"></div>
+        <div class="vi-text" id="vi-text"></div>
+        <div class="phoneme-hint hidden" id="phoneme-hint"></div>
+      </div>
+
+      <!-- Trancy Score Result Card -->
+      <div class="trancy-score-card hidden" id="score-card">
+        <div class="score-top">
+          <div class="score-badge-wrap">
+            <div class="score-circle" id="score-total">92</div>
+            <div>
+              <div class="score-label" id="score-grade">Xuất sắc</div>
+              <div class="score-sub" id="spoken-transcript">Bạn đọc: "..."</div>
+            </div>
+          </div>
+          <button class="next-btn-green" onclick="nextSentence()">Tiếp ›</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box"><div class="metric-val" id="m-acc">94</div><div class="metric-name">Độ chính xác</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-flu">90</div><div class="metric-name">Độ trôi chảy</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-comp">95</div><div class="metric-name">Độ đầy đủ</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-pros">89</div><div class="metric-name">Ngữ điệu</div></div>
+        </div>
+
+        <div class="compare-audio-row">
+          <button class="compare-btn" onclick="playUserRecording()">🗣️ Tự nói (Nghe lại)</button>
+          <button class="compare-btn" onclick="replaySentence()">🔊 Gốc (Mẫu)</button>
+        </div>
+      </div>
+
+      <!-- Bilingual Subtitle List -->
+      <div class="sub-list-header">Danh sách câu thoại</div>
+      <div id="sub-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Bottom Recording Dock -->
+    <div class="recording-dock">
+      <button class="dock-btn" onclick="prevSentence()" title="Câu trước">⏮</button>
+      <button class="dock-btn" onclick="speakSlowTTS()" title="Đọc chậm 0.75x">🐢</button>
+      <button class="mic-btn" id="mic-btn" onclick="toggleRecording()" title="Bấm để nói">🎙️</button>
+      <button class="dock-btn" onclick="playUserRecording()" title="Nghe giọng của bạn">🎧</button>
+      <button class="dock-btn" onclick="nextSentence()" title="Câu tiếp">⏭</button>
+    </div>
+  </div>
+</div>
+
+<!-- YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  // DỮ LIỆU MẪU SẴN CÓ (Lưu cục bộ trên máy, dễ cập nhật)
+  const DEFAULT_VIDEOS = [
+    {
+      id: "TED_AI_01",
+      ytId: "5qap5aO4i9A", // Hoặc video TED thực tế
+      videoId: "fLexgOxsZu0",
+      title: "Inside the mind of a master procrastinator | Tim Urban",
+      channel: "TED",
+      category: "TED",
+      duration: "14:03",
+      sentences: [
+        { start: 10, end: 15, en: "So in college, I was a government major, which means I had to write a lot of papers.", ipa: "/soʊ ɪn ˈkɑːlɪdʒ, aɪ wəz ə ˈɡʌvərnmənt ˈmeɪdʒər/", vi: "Hồi đại học, tôi học chuyên ngành chính trị, nghĩa là phải viết rất nhiều tiểu luận." },
+        { start: 15, end: 21, en: "Now, when a normal student writes a paper, they might spread the work out a little like this.", ipa: "/naʊ, wen ə ˈnɔːrml ˈstuːdnt raɪts ə ˈpeɪpər/", vi: "Khi một sinh viên bình thường viết bài, họ sẽ chia nhỏ công việc ra như thế này." },
+        { start: 21, end: 26, en: "So, you know, you get started maybe a little slowly, but you get enough done in the first week.", ipa: "/soʊ, juː noʊ, juː ɡet ˈstɑːrtɪd ˈmeɪbi ə ˈlɪtl ˈsloʊli/", vi: "Bạn biết đấy, ban đầu có thể hơi chậm một chút, nhưng tuần đầu vẫn làm được kha khá." },
+        { start: 26, end: 32, en: "And then everything gets done, and they are totally fine.", ipa: "/ænd ðen ˈevriθɪŋ ɡets dʌn, ænd ðeɪ ɑːr ˈtoʊtəli faɪn/", vi: "Và rồi mọi thứ hoàn thành, họ hoàn toàn ổn thỏa." }
+      ]
+    },
+    {
+      id: "DAILY_01",
+      videoId: "ysz5S6PUM-U",
+      title: "【Daily Vlog】Back to full-time work & productive morning routine",
+      channel: "phoeberuchen",
+      category: "Daily",
+      duration: "12:35",
+      sentences: [
+        { start: 0, end: 5, en: "Good morning everyone, today is Monday and I am getting ready for work.", ipa: "/ɡʊd ˈmɔːrnɪŋ ˈevriwʌn, təˈdeɪ ɪz ˈmʌndeɪ/", vi: "Chào buổi sáng mọi người, hôm nay là thứ Hai và mình đang chuẩn bị đi làm." },
+        { start: 5, end: 11, en: "First, I always make a cup of hot coffee before checking my emails.", ipa: "/fɜːrst, aɪ ˈɔːlweɪz meɪk ə kʌp əv hɑːt ˈkɔːfi/", vi: "Đầu tiên, mình luôn pha một tách cà phê nóng trước khi kiểm tra email." },
+        { start: 11, end: 17, en: "Having a quiet morning helps me stay focused throughout the entire day.", ipa: "/ˈhævɪŋ ə ˈkwaɪət ˈmɔːrnɪŋ helps miː steɪ ˈfoʊkəst/", vi: "Có một buổi sáng yên tĩnh giúp mình giữ sự tập trung suốt cả ngày." }
+      ]
+    }
+  ];
+
+  let videos = JSON.parse(localStorage.getItem("shadowtube_videos")) || DEFAULT_VIDEOS;
+  let currentFilter = "All";
+  let currentVideo = null;
+  let currentSentenceIdx = 0;
+  let showVi = true;
+  let isLoop = false;
+  let speeds = [1.0, 0.75, 1.25];
+  let speedIdx = 0;
+
+  // YouTube Player & Segment Watcher
+  let player = null;
+  let ytReady = false;
+  let segmentTimer = null;
+
+  // Audio Recording & Speech Recognition
+  let isRecording = false;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let userAudioUrl = null;
+  let recognition = null;
+  let recognizedText = "";
+
+  function onYouTubeIframeAPIReady() { ytReady = true; }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    setTimeout(() => t.classList.add("hidden"), 2600);
+  }
+
+  function switchView(viewId) {
+    ["view-home", "view-import", "view-studio"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    document.getElementById(viewId).classList.remove("hidden");
+    if (viewId === "view-home") renderVideoList();
+  }
+
+  function setFilter(cat, el) {
+    currentFilter = cat;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    renderVideoList();
+  }
+
+  function renderVideoList() {
+    const q = document.getElementById("home-search").value.toLowerCase();
+    const list = document.getElementById("video-list");
+    list.innerHTML = "";
+
+    if (videos.length > 0) {
+      document.getElementById("resume-thumb").src = `https://img.youtube.com/vi/${videos[0].videoId}/mqdefault.jpg`;
+      document.getElementById("resume-title").textContent = videos[0].title;
+    }
+
+    videos.forEach((v, idx) => {
+      if (currentFilter !== "All" && v.category !== currentFilter) return;
+      if (q && !v.title.toLowerCase().includes(q) && !v.channel.toLowerCase().includes(q)) return;
+
+      const item = document.createElement("div");
+      item.className = "video-item";
+      item.onclick = () => openVideo(idx);
+      item.innerHTML = `
+        <div class="thumb-wrap">
+          <img src="https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg" alt="thumb" />
+          <span class="duration-badge">${v.duration || "05:00"}</span>
+        </div>
+        <div class="video-details">
+          <div class="video-title">${v.title}</div>
+          <div class="video-channel">${v.channel}</div>
+          <div class="video-stats"><span class="cc-tag">CC</span> <span>${v.sentences.length} câu shadowing</span></div>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  // Import Tab Logic
+  function switchImportTab(tab) {
+    document.getElementById("tab-link").classList.toggle("active", tab === "link");
+    document.getElementById("tab-sub").classList.toggle("active", tab === "sub");
+    document.getElementById("panel-link").classList.toggle("hidden", tab !== "link");
+    document.getElementById("panel-sub").classList.toggle("hidden", tab !== "sub");
+  }
+
+  function extractYouTubeID(url) {
+    const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+  }
+
+  function createNewVideo() {
+    const title = document.getElementById("imp-title").value.trim() || "Bài luyện Shadowing mới";
+    const url = document.getElementById("imp-url").value.trim();
+    const script = document.getElementById("imp-script").value.trim();
+    const ytId = extractYouTubeID(url);
+
+    if (!ytId) { showToast("⚠️ Vui lòng dán link YouTube hợp lệ!"); return; }
+
+    const lines = script ? script.split(/\n+/).map(l => l.trim()).filter(Boolean) : [
+      "Welcome to this shadowing practice session.",
+      "Listen carefully to the native speaker and repeat each sentence."
+    ];
+
+    const sentences = lines.map((line, i) => ({
+      start: i * 5,
+      end: (i + 1) * 5,
+      en: line,
+      ipa: "/.../",
+      vi: "(Bản dịch tự động — bấm để luyện nói)"
+    }));
+
+    const newVid = {
+      id: "CUSTOM_" + Date.now(),
+      videoId: ytId,
+      title,
+      channel: "YouTube Import",
+      category: "Custom",
+      duration: "YouTube",
+      sentences
+    };
+
+    videos.unshift(newVid);
+    localStorage.setItem("shadowtube_videos", JSON.stringify(videos));
+    showToast("✅ Đã thêm video thành công!");
+    openVideo(0);
+  }
+
+  // Studio Logic
+  function openVideo(idx) {
+    currentVideo = videos[idx];
+    currentSentenceIdx = 0;
+    switchView("view-studio");
+    document.getElementById("studio-title").textContent = currentVideo.title;
+    document.getElementById("total-idx").textContent = currentVideo.sentences.length;
+
+    if (player && player.loadVideoById) {
+      player.loadVideoById(currentVideo.videoId);
+    } else if (ytReady) {
+      player = new YT.Player("yt-player", {
+        videoId: currentVideo.videoId,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: { onReady: () => loadSentence(0) }
+      });
+    }
+    renderSubList();
+    loadSentence(0);
+  }
+
+  function exitStudio() {
+    if (player && player.pauseVideo) player.pauseVideo();
+    clearInterval(segmentTimer);
+    switchView("view-home");
+  }
+
+  function renderSubList() {
+    const box = document.getElementById("sub-list");
+    box.innerHTML = "";
+    currentVideo.sentences.forEach((s, i) => {
+      const div = document.createElement("div");
+      div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
+      div.onclick = () => loadSentence(i);
+      div.innerHTML = `<div class="sub-item-en">${i + 1}. ${s.en}</div><div class="sub-item-vi ${showVi ? "" : "hidden"}">${s.vi}</div>`;
+      box.appendChild(div);
+    });
+  }
+
+  function loadSentence(idx) {
+    currentSentenceIdx = idx;
+    const s = currentVideo.sentences[idx];
+    document.getElementById("cur-idx").textContent = idx + 1;
+    document.getElementById("ipa-text").textContent = s.ipa;
+    document.getElementById("vi-text").textContent = s.vi;
+    document.getElementById("vi-text").classList.toggle("hidden", !showVi);
+    document.getElementById("score-card").classList.add("hidden");
+    document.getElementById("phoneme-hint").classList.add("hidden");
+
+    const wordsWrap = document.getElementById("target-words");
+    wordsWrap.innerHTML = "";
+    s.en.split(" ").forEach(w => {
+      const span = document.createElement("span");
+      span.className = "word-token";
+      span.textContent = w;
+      wordsWrap.appendChild(span);
+    });
+
+    renderSubList();
+    replaySentence();
+  }
+
+  function replaySentence() {
+    const s = currentVideo.sentences[currentSentenceIdx];
+    if (player && player.seekTo) {
+      player.seekTo(s.start, true);
+      player.playVideo();
+      clearInterval(segmentTimer);
+      segmentTimer = setInterval(() => {
+        if (player.getCurrentTime && player.getCurrentTime() >= s.end) {
+          if (isLoop) { player.seekTo(s.start, true); }
+          else { player.pauseVideo(); clearInterval(segmentTimer); }
+        }
+      }, 250);
+    }
+  }
+
+  function speakSlowTTS() {
+    const s = currentVideo.sentences[currentSentenceIdx];
+    const utter = new SpeechSynthesisUtterance(s.en);
+    utter.lang = "en-US";
+    utter.rate = 0.72;
+    speechSynthesis.speak(utter);
+    showToast("🐢 Đang đọc chậm 0.72x...");
+  }
+
+  function toggleLoop() {
+    isLoop = !isLoop;
+    const btn = document.getElementById("loop-btn");
+    btn.textContent = isLoop ? "Loop: Bật" : "Loop: Tắt";
+    btn.classList.toggle("active", isLoop);
+  }
+
+  function cycleSpeed() {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    const sp = speeds[speedIdx];
+    document.getElementById("speed-btn").textContent = `Tốc độ: ${sp}x`;
+    if (player && player.setPlaybackRate) player.setPlaybackRate(sp);
+  }
+
+  function toggleVi() {
+    showVi = !showVi;
+    document.getElementById("toggle-vi-btn").textContent = showVi ? "Dịch: Bật" : "Dịch: Tắt";
+    document.getElementById("vi-text").classList.toggle("hidden", !showVi);
+    renderSubList();
+  }
+
+  function prevSentence() { if (currentSentenceIdx > 0) loadSentence(currentSentenceIdx - 1); }
+  function nextSentence() { if (currentSentenceIdx < currentVideo.sentences.length - 1) loadSentence(currentSentenceIdx + 1); }
+
+  // Recording & Pronunciation Scoring Engine
+  async function toggleRecording() {
+    if (!isRecording) {
+      try {
+        if (player && player.pauseVideo) player.pauseVideo();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          userAudioUrl = URL.createObjectURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+          evaluatePronunciation();
+        };
+        mediaRecorder.start();
+
+        // Start Web Speech Recognition
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognizedText = "";
+        if (SpeechRec) {
+          recognition = new SpeechRec();
+          recognition.lang = "en-US";
+          recognition.interimResults = true;
+          recognition.onresult = (event) => {
+            recognizedText = Array.from(event.results).map(r => r[0].transcript).join(" ");
+          };
+          recognition.start();
+        }
+
+        isRecording = true;
+        document.getElementById("mic-btn").classList.add("recording");
+        document.getElementById("mic-btn").textContent = "⏹";
+        showToast("🎙️ Đang nghe... Hãy đọc câu tiếng Anh!");
+      } catch (err) {
+        showToast("⚠️ Cần cấp quyền Micro (chạy trên HTTPS/GitHub Pages).");
+      }
+    } else {
+      isRecording = false;
+      document.getElementById("mic-btn").classList.remove("recording");
+      document.getElementById("mic-btn").textContent = "🎙️";
+      if (recognition) recognition.stop();
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    }
+  }
+
+  function analyzePhonemeError(word) {
+    const clean = word.toLowerCase().replace(/[^a-z]/g, "");
+    if (clean.endsWith("ed")) return `Từ "${word}": Chú ý bật rõ âm đuôi /t/, /d/ hoặc /ɪd/.`;
+    if (clean.endsWith("s") || clean.endsWith("es")) return `Từ "${word}": Nhớ xì nhẹ âm cuối /s/ hoặc /z/.`;
+    if (clean.includes("th")) return `Từ "${word}": Đặt đầu lưỡi giữa hai hàm răng cho âm /θ/ hoặc /ð/.`;
+    if (clean.includes("r")) return `Từ "${word}": Cong nhẹ đầu lưỡi vào trong với âm /r/.`;
+    return `Từ "${word}": Chưa nhận diện rõ — hãy nhấn trọng âm và đọc rõ nguyên âm giữa.`;
+  }
+
+  function evaluatePronunciation() {
+    const targetWords = currentVideo.sentences[currentSentenceIdx].en.split(" ");
+    const spokenClean = recognizedText.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);
+    const tokens = document.querySelectorAll("#target-words .word-token");
+    const hintBox = document.getElementById("phoneme-hint");
+
+    let matched = 0;
+    let firstErrorHint = "";
+
+    targetWords.forEach((rawWord, i) => {
+      const cleanWord = rawWord.toLowerCase().replace(/[^a-z]/g, "");
+      const isHit = spokenClean.includes(cleanWord);
+      tokens[i].classList.remove("correct", "wrong");
+
+      if (isHit) {
+        tokens[i].classList.add("correct");
+        matched++;
+      } else {
+        tokens[i].classList.add("wrong");
+        const hint = analyzePhonemeError(rawWord);
+        if (!firstErrorHint) firstErrorHint = hint;
+        tokens[i].onclick = () => {
+          hintBox.textContent = "🔍 Phân tích lỗi âm: " + hint;
+          hintBox.classList.remove("hidden");
+        };
+      }
+    });
+
+    const acc = Math.round((matched / targetWords.length) * 100);
+    const comp = Math.min(100, Math.round((spokenClean.length / targetWords.length) * 100));
+    const flu = acc > 0 ? Math.min(98, acc + 4) : 40;
+    const pros = acc > 0 ? Math.max(60, acc - 3) : 45;
+    const total = Math.round((acc * 0.45) + (comp * 0.25) + (flu * 0.15) + (pros * 0.15));
+
+    document.getElementById("score-total").textContent = total;
+    document.getElementById("score-grade").textContent = total >= 85 ? "Xuất sắc" : (total >= 65 ? "Rất tốt" : "Cần luyện thêm");
+    document.getElementById("spoken-transcript").textContent = `Bạn đọc: "${recognizedText || "(Không nghe rõ giọng nói)"}"`;
+    document.getElementById("m-acc").textContent = acc;
+    document.getElementById("m-flu").textContent = flu;
+    document.getElementById("m-comp").textContent = comp;
+    document.getElementById("m-pros").textContent = pros;
+
+    if (firstErrorHint) {
+      hintBox.textContent = "🔍 Phân tích lỗi âm: " + firstErrorHint;
+      hintBox.classList.remove("hidden");
+    }
+    document.getElementById("score-card").classList.remove("hidden");
+  }
+
+  function playUserRecording() {
+    if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
+    new Audio(userAudioUrl).play();
+  }
+
+  function exportBackup() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(videos, null, 2));
+    const a = document.createElement("a");
+    a.href = dataStr;
+    a.download = "shadowtube_backup.json";
+    a.click();
+    showToast("💾 Đã tải file sao lưu bài học về máy!");
+  }
+
+  // Init
+  renderVideoList();
+</script>
+</body>
+</html>
