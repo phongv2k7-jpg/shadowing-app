@@ -1023,46 +1023,71 @@ Return strictly valid JSON with this exact schema:
   }
 
   // ==================== THU ÂM & GEMINI AUDIO STT (ĐỒNG BỘ GIỌNG NHÂN VẬT) ====================
-  function blobToBase64(blob) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result.split(",")[1]);
-      reader.readAsDataURL(blob);
-    });
+ async function convertBlobToWavBase64(audioBlob) {
+  const arrayBuffer = await audioBlob.arrayBuffer();
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+  const channelData = decoded.getChannelData(0);
+  const sampleRate = decoded.sampleRate;
+
+  // Tạo header file WAV 16-bit PCM chuẩn mà mọi model Gemini đều đọc được
+  const wavBuffer = new ArrayBuffer(44 + channelData.length * 2);
+  const view = new DataView(wavBuffer);
+  const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + channelData.length * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, channelData.length * 2, true);
+
+  let offset = 44;
+  for (let i = 0; i < channelData.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, channelData[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
   }
 
-  async function transcribeAudioWithGemini(audioBlob, targetSentence) {
-    const apiKey = localStorage.getItem("shadowtube_gemini_key") || "";
-    if (!apiKey) {
-      showToast("⚠️ Vui lòng nhập Gemini API Key để AI nghe giọng!");
-      return "";
-    }
-    try {
-      const base64Audio = await blobToBase64(audioBlob);
-      const rawType = audioBlob.type || "audio/webm";
-      const cleanMime = rawType.split(";")[0].trim() || "audio/webm";
-
-      const prompt = `You are a native English pronunciation coach evaluating a learner shadowing this exact line from a video:
-Target sentence: "${targetSentence}"
-
-Listen to the learner's audio recording carefully.
-Rules:
-1. Natural native contractions, reductions, and connected speech (e.g., "gonna" for "going to", "wanna" for "want to", "gotta" for "got to", "kinda" for "kind of", "lemme" for "let me", "'cause" for "because", or linked words) are 100% VALID when imitating the speaker.
-2. Transcribe the English words the learner spoke (lowercase, separated by spaces, no punctuation). If they pronounced a reduction or linked phrase intelligibly matching the target sentence, output the corresponding words clearly.
-3. Output ONLY the transcribed words and nothing else.`;
-
-      const resultText = await callGeminiAutoModel(apiKey, [
-        { inlineData: { mimeType: cleanMime, data: base64Audio } },
-        { text: prompt }
-      ], false, true);
-
-      return resultText.trim().toLowerCase();
-    } catch (e) {
-      showToast("⚠️ Lỗi AI nghe giọng: " + e.message);
-      return "";
-    }
+  const bytes = new Uint8Array(wavBuffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i += 8192) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
   }
+  await audioCtx.close();
+  return btoa(binary);
+}
 
+async function transcribeAudioWithGemini(audioBlob, targetSentence) {
+  const apiKey = localStorage.getItem("shadowtube_gemini_key") || "";
+  if (!apiKey) {
+    showToast("⚠️ Vui lòng nhập Gemini API Key để AI nghe giọng!");
+    return "";
+  }
+  try {
+    const base64Wav = await convertBlobToWavBase64(audioBlob);
+    const prompt = `You are an English pronunciation evaluator. The learner is shadowing this exact sentence:
+"${targetSentence}"
+
+Listen to the WAV audio recording and transcribe the English words spoken (lowercase, spaces only, no punctuation). Accept natural contractions/reductions (gonna, wanna, gotta, 's, 're, 've). Output ONLY the transcribed words.`;
+
+    const resultText = await callGeminiAutoModel(apiKey, [
+      { inlineData: { mimeType: "audio/wav", data: base64Wav } },
+      { text: prompt }
+    ], false, true);
+
+    return resultText.trim().toLowerCase();
+  } catch (e) {
+    showToast("⚠️ Lỗi AI nghe giọng: " + e.message);
+    return "";
+  }
+}
   window.toggleRecording = async () => {
     if (!isRecording) {
       try {
@@ -1164,7 +1189,10 @@ Rules:
     const pros = acc > 0 ? Math.min(100, Math.max(75, Math.round(acc * 0.94 + 6))) : 60;
     const total = Math.round((acc * 0.55) + (comp * 0.20) + (flu * 0.15) + (pros * 0.10));
 
-    document.getElementById("heard-preview").textContent = recognizedText.trim()
+   const heardEl = document.getElementById("heard-preview");
+  if (heardEl) heardEl.textContent = recognizedText.trim()
+  ? `🎙️ Nghe được: "${recognizedText.trim()}"`
+  : `⚠️ Chưa bắt được giọng nói (Hãy kiểm tra Gemini API Key hoặc nói gần micro hơn).`;
       ? `🎙️ Nghe được: "${recognizedText.trim()}"`
       : `⚠️ Chưa bắt được giọng nói (Hãy kiểm tra Gemini API Key hoặc nói gần micro hơn).`;
 
