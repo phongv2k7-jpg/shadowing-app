@@ -521,14 +521,27 @@
     const listData = await listRes.json();
     if (!listRes.ok) throw new Error(listData.error?.message || "API Key không hợp lệ");
 
-    const validModels = (listData.models || []).filter(m =>
-      m.supportedGenerationMethods?.includes("generateContent") &&
-      m.name.includes("gemini")
-    );
+   const validModels = (listData.models || [])
+      .filter(m =>
+        m.supportedGenerationMethods?.includes("generateContent") &&
+        m.name.includes("gemini") &&
+        !m.name.includes("-tts") &&
+        !m.name.includes("-image") &&
+        !m.name.includes("embedding") &&
+        !m.name.includes("aqa")
+      )
+      .map(m => {
+        // Tự động trích xuất số phiên bản từ tên model (ví dụ: gemini-3.5-flash -> 3.5) để luôn chọn bản mới nhất
+        const match = m.name.match(/gemini-(\d+(?:\.\d+)?)/);
+        return { model: m, ver: match ? parseFloat(match[1]) : 0 };
+      })
+      .sort((a, b) => b.ver - a.ver)
+      .map(item => item.model);
+
     let chosen = null;
     if (preferStandardFlash) {
-      chosen = validModels.find(m => m.name.includes("2.5-flash") && !m.name.includes("lite")) ||
-               validModels.find(m => m.name.includes("flash") && !m.name.includes("lite")) ||
+      chosen = validModels.find(m => m.name.includes("flash") && !m.name.includes("lite")) ||
+               validModels.find(m => m.name.includes("flash")) ||
                validModels[0];
     } else {
       chosen = validModels.find(m => m.name.includes("flash-lite")) ||
