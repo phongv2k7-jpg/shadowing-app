@@ -571,101 +571,122 @@ Return strictly valid JSON with this exact schema:
     openVideo(idx >= 0 ? idx : 0);
   };
 
-  window.openVideo = (idx) => {
-    currentVideo = state.videos[idx];
-    currentSentenceIdx = state.progress.lastIdx[currentVideo.id] || 0;
-    state.progress.lastVideoId = currentVideo.id;
-    saveState();
-
-    switchView("view-studio");
-    document.getElementById("studio-title").textContent = currentVideo.title;
-    document.getElementById("total-idx").textContent = currentVideo.sentences.length;
-
-    if (player && player.loadVideoById) player.loadVideoById(currentVideo.videoId);
-    else if (ytReady) {
-      player = new YT.Player("yt-player", {
-        videoId: currentVideo.videoId,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-        events: { onReady: () => loadSentence(currentSentenceIdx) }
-      });
+ function initOrLoadYT(videoId) {
+if (player && typeof player.loadVideoById === "function") {
+  player.loadVideoById(videoId);
+  setTimeout(() => loadSentence(currentSentenceIdx), 400);
+  return;
+}
+if (window.YT && window.YT.Player) {
+  player = new YT.Player("yt-player", {
+    videoId: videoId,
+    playerVars: {
+      playsinline: 1,
+      rel: 0,
+      modestbranding: 1,
+      origin: window.location.origin
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        loadSentence(currentSentenceIdx);
+      }
     }
-    loadSentence(currentSentenceIdx);
-  };
+  });
+} else {
+  setTimeout(() => initOrLoadYT(videoId), 300);
+}
+}
 
-  window.exitStudio = () => {
-    if (player && player.pauseVideo) player.pauseVideo();
-    clearInterval(segmentTimer);
-    switchView("view-home");
-  };
+window.openVideo = (idx) => {
+currentVideo = state.videos[idx];
+currentSentenceIdx = state.progress.lastIdx[currentVideo.id] || 0;
+state.progress.lastVideoId = currentVideo.id;
+saveState();
 
-  function renderSubList() {
-    const box = document.getElementById("sub-list");
-    box.innerHTML = "";
-    const vScores = state.progress.scores[currentVideo.id] || {};
-    currentVideo.sentences.forEach((s, i) => {
-      const sc = vScores[i];
-      const div = document.createElement("div");
-      div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
-      div.onclick = () => loadSentence(i);
-      div.innerHTML = `
-        <div>
-          <div style="font-size:13px;font-weight:500;">${i + 1}. ${s.en}</div>
-          <div class="${showVi ? '' : 'hidden'}" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${s.vi}</div>
-        </div>
-        ${sc !== undefined ? `<span class="sub-score-tag">${sc}đ</span>` : ""}
-      `;
-      box.appendChild(div);
-    });
-  }
+switchView("view-studio");
+document.getElementById("studio-title").textContent = currentVideo.title;
+document.getElementById("total-idx").textContent = currentVideo.sentences.length;
 
-  function loadSentence(idx) {
-    currentSentenceIdx = idx;
-    state.progress.lastIdx[currentVideo.id] = idx;
-    saveState();
+loadSentence(currentSentenceIdx);
+initOrLoadYT(currentVideo.videoId);
+};
 
-    const s = currentVideo.sentences[idx];
-    document.getElementById("cur-idx").textContent = idx + 1;
-    document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
-    document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
-    document.getElementById("ipa-text").textContent = s.ipa;
-    document.getElementById("vi-text").textContent = s.vi;
-    document.getElementById("vi-text").classList.toggle("hidden", !showVi);
-    document.getElementById("score-card").classList.add("hidden");
-    document.getElementById("phoneme-hint").classList.add("hidden");
+window.exitStudio = () => {
+if (player && player.pauseVideo) player.pauseVideo();
+clearInterval(segmentTimer);
+switchView("view-home");
+};
 
-    const wordsWrap = document.getElementById("target-words");
-    wordsWrap.innerHTML = "";
-    s.en.split(" ").forEach(w => {
-      const span = document.createElement("span");
-      span.className = "word-token"; span.textContent = w;
-      wordsWrap.appendChild(span);
-    });
-    renderSubList();
-    replaySentence();
-  }
+function renderSubList() {
+const box = document.getElementById("sub-list");
+box.innerHTML = "";
+const vScores = state.progress.scores[currentVideo.id] || {};
+currentVideo.sentences.forEach((s, i) => {
+  const sc = vScores[i];
+  const div = document.createElement("div");
+  div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
+  div.onclick = () => loadSentence(i);
+  div.innerHTML = `
+    <div>
+      <div style="font-size:13px;font-weight:500;">${i + 1}. ${s.en}</div>
+      <div class="${showVi ? '' : 'hidden'}" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${s.vi}</div>
+    </div>
+    ${sc !== undefined ? `<span class="sub-score-tag">${sc}đ</span>` : ""}
+  `;
+  box.appendChild(div);
+});
+}
 
-  window.adjustEndTime = (delta) => {
-    const s = currentVideo.sentences[currentSentenceIdx];
-    s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
-    document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
-    document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
-    saveState();
-    replaySentence();
-  };
+function loadSentence(idx) {
+currentSentenceIdx = idx;
+state.progress.lastIdx[currentVideo.id] = idx;
+saveState();
 
-  window.replaySentence = () => {
-    const s = currentVideo.sentences[currentSentenceIdx];
-    if (player && player.seekTo) {
-      player.seekTo(s.start, true); player.playVideo();
-      clearInterval(segmentTimer);
-      segmentTimer = setInterval(() => {
-        if (player.getCurrentTime && player.getCurrentTime() >= s.end) {
-          if (isLoop) player.seekTo(s.start, true);
-          else { player.pauseVideo(); clearInterval(segmentTimer); }
-        }
-      }, 150);
+const s = currentVideo.sentences[idx];
+document.getElementById("cur-idx").textContent = idx + 1;
+document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
+document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
+document.getElementById("ipa-text").textContent = s.ipa;
+document.getElementById("vi-text").textContent = s.vi;
+document.getElementById("vi-text").classList.toggle("hidden", !showVi);
+document.getElementById("score-card").classList.add("hidden");
+document.getElementById("phoneme-hint").classList.add("hidden");
+
+const wordsWrap = document.getElementById("target-words");
+wordsWrap.innerHTML = "";
+s.en.split(" ").forEach(w => {
+  const span = document.createElement("span");
+  span.className = "word-token"; span.textContent = w;
+  wordsWrap.appendChild(span);
+});
+renderSubList();
+replaySentence();
+}
+
+window.adjustEndTime = (delta) => {
+const s = currentVideo.sentences[currentSentenceIdx];
+s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
+document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
+document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
+saveState();
+replaySentence();
+};
+
+window.replaySentence = () => {
+const s = currentVideo.sentences[currentSentenceIdx];
+if (player && typeof player.seekTo === "function") {
+  player.seekTo(s.start, true);
+  player.playVideo();
+  clearInterval(segmentTimer);
+  segmentTimer = setInterval(() => {
+    if (player.getCurrentTime && player.getCurrentTime() >= s.end) {
+      if (isLoop) player.seekTo(s.start, true);
+      else { player.pauseVideo(); clearInterval(segmentTimer); }
     }
-  };
+  }, 150);
+}
+};
 
   window.speakSlowTTS = () => {
     const utter = new SpeechSynthesisUtterance(currentVideo.sentences[currentSentenceIdx].en);
