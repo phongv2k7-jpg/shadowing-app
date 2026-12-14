@@ -833,6 +833,11 @@ function loadSentence(idx) {
     span.onclick = () => openDictModal(w, s.en);
     wordsWrap.appendChild(span);
   });
+
+  const isSaved = (state.progress.bookmarks?.[currentVideo.id] || []).includes(idx);
+  const bmBtn = document.getElementById("bookmark-btn");
+  if (bmBtn) { bmBtn.textContent = isSaved ? "★ Đã lưu" : "☆ Lưu"; bmBtn.classList.toggle("active", isSaved); }
+
   renderSubList();
   replaySentence();
 }
