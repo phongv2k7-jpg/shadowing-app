@@ -153,10 +153,13 @@
     .drill-mic-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
     .drill-mic-big { width: 68px; height: 68px; border-radius: 50%; background: var(--accent-green); border: none; color: #052e16; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .drill-mic-big.recording { background: var(--accent-red); color: #fff; }
-    .drill-result-box { margin: 0 16px 24px; background: #1e252b; border-radius: 14px; padding: 14px; border: 1px solid var(--border-subtle); }
-    .drill-compare-row { display: flex; justify-content: space-between; padding: 8px 10px; background: #14191e; border-radius: 8px; margin-top: 8px; font-size: 13.5px; }
-    .compare-btn { flex: 1; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .next-btn-green { background: var(--accent-green); border: none; color: #052e16; padding: 10px; font-weight: 700; cursor: pointer; }
+    .drill-result-box { margin: 0 16px 24px; background: linear-gradient(145deg, #1b222c, #151921); border-radius: 18px; padding: 16px; border: 1px solid rgba(139, 92, 246, 0.35); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); }
+  .drill-compare-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(15, 15, 19, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; margin-top: 8px; font-size: 14px; }
+  .drill-btn-group { display: flex; gap: 10px; margin-top: 14px; }
+  .compare-btn { flex: 1; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #f4f4f6; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.12s, background 0.15s; }
+  .compare-btn:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.12); }
+  .next-btn-green { flex: 1.2; background: linear-gradient(135deg, #22c55e, #16a34a); border: none; color: #ffffff; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35); transition: transform 0.12s; }
+  .next-btn-green:active { transform: scale(0.97); }
 
     /* OVERLAY 2: MINI DICTIONARY SHEET */
     .dict-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 70; display: flex; align-items: flex-end; justify-content: center; }
@@ -401,9 +404,9 @@
         <span style="color:#4ade80;font-weight:600;">Đáp án</span>
         <span id="drill-target-val" style="font-weight:700;">"place"</span>
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px;">
+     <div class="drill-btn-group">
         <button class="compare-btn" onclick="toggleDrillRecording()">↺ Thử lại</button>
-        <button class="next-btn-green hidden" id="drill-next-btn" style="flex:1;border-radius:10px;" onclick="stepDrillWord(1)">Tiếp ›</button>
+        <button class="next-btn-green hidden" id="drill-next-btn" onclick="stepDrillWord(1)">Tiếp ›</button>
       </div>
     </div>
   </div>
@@ -1295,99 +1298,91 @@ Rules:
     speechSynthesis.speak(utter);
   };
 
-  window.toggleDrillRecording = () => {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) { showToast("⚠️ Trình duyệt không hỗ trợ nhận diện giọng nói."); return; }
+ let drillMediaRec = null, drillChunks = [];
 
-    const btn = document.getElementById("drill-mic-btn");
-    const hint = document.getElementById("drill-mic-hint");
+window.toggleDrillRecording = async () => {
+  const btn = document.getElementById("drill-mic-btn");
+  const hint = document.getElementById("drill-mic-hint");
 
-    if (!isDrillRecording) {
-      isDrillRecording = true;
-      drillSpoken = "";
-      drillAlts = [];
-      btn.classList.add("recording");
-      btn.textContent = "⏹";
-      hint.textContent = "● Đang nghe... Hãy đọc to từ này";
+  if (!isDrillRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      drillMediaRec = new MediaRecorder(stream);
+      drillChunks = [];
+      drillMediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) drillChunks.push(e.data); };
 
-      drillRec = new SpeechRec();
-      drillRec.lang = "en-US";
-      drillRec.interimResults = false;
-      drillRec.maxAlternatives = 5;
+      drillMediaRec.onstop = async () => {
+        const audioBlob = new Blob(drillChunks, { type: drillMediaRec.mimeType || "audio/webm" });
+        stream.getTracks().forEach(t => t.stop());
 
-      drillRec.onresult = (e) => {
-        const res = e.results[0];
-        drillAlts = Array.from(res).map(alt =>
-          alt.transcript.trim().toLowerCase().replace(/[^a-z\s']/g, "")
-        ).filter(Boolean);
-        drillSpoken = drillAlts[0] || "";
-      };
-
-      drillRec.onerror = () => {
-        isDrillRecording = false;
-        btn.classList.remove("recording");
-        btn.textContent = "🎙️";
-        hint.textContent = "Nhấn để ghi âm";
-      };
-
-      drillRec.onend = () => {
-        isDrillRecording = false;
-        btn.classList.remove("recording");
-        btn.textContent = "🎙️";
+        hint.textContent = "🤖 AI đang nghe từ bạn vừa đọc...";
+        const targetWord = wrongWordsList[drillIdx];
+        const spoken = await transcribeAudioWithGemini(audioBlob, targetWord);
+        drillSpoken = spoken.replace(/[^a-z\s']/g, "").trim();
         hint.textContent = "Nhấn để ghi âm";
         evaluateDrillWord();
       };
-      drillRec.start();
-    } else {
-      if (drillRec) drillRec.stop();
+
+      drillMediaRec.start(150);
+      isDrillRecording = true;
+      drillSpoken = "";
+      btn.classList.add("recording");
+      btn.textContent = "⏹";
+      hint.textContent = "● Đang thu âm... Đọc xong bấm dừng";
+    } catch (err) {
+      showToast("⚠️ Cần cấp quyền Micro để luyện phát âm.");
     }
-  };
+  } else {
+    isDrillRecording = false;
+    btn.classList.remove("recording");
+    btn.textContent = "🎙️";
+    if (drillMediaRec && drillMediaRec.state !== "inactive") drillMediaRec.stop();
+  }
+};
 
-  function evaluateDrillWord() {
-    const target = wrongWordsList[drillIdx].toLowerCase().replace(/[^a-z']/g, "");
-    const resBox = document.getElementById("drill-result-box");
-    const title = document.getElementById("drill-feedback-title");
-    const nextBtn = document.getElementById("drill-next-btn");
+function evaluateDrillWord() {
+  const target = wrongWordsList[drillIdx].toLowerCase().replace(/[^a-z']/g, "");
+  const resBox = document.getElementById("drill-result-box");
+  const title = document.getElementById("drill-feedback-title");
+  const nextBtn = document.getElementById("drill-next-btn");
 
-    let bestMatch = drillSpoken;
-    let bestScore = 0;
+  let bestMatch = drillSpoken;
+  let bestScore = 0;
 
-    const candidates = drillAlts.length ? drillAlts : [drillSpoken];
-    candidates.forEach(phrase => {
-      normalizeConnectedSpeech(phrase).split(/\s+/).forEach(w => {
-        const sim = calcPhoneticSimilarity(w, target);
-        if (sim > bestScore) {
-          bestScore = sim;
-          bestMatch = w;
-        }
-      });
+  if (drillSpoken) {
+    normalizeConnectedSpeech(drillSpoken).split(/\s+/).forEach(w => {
+      const sim = calcPhoneticSimilarity(w, target);
+      if (sim > bestScore) {
+        bestScore = sim;
+        bestMatch = w;
+      }
     });
-
-    const isPass = bestScore >= 75;
-    document.getElementById("drill-target-val").textContent = `"${target}"`;
-
-    if (isPass) {
-      document.getElementById("drill-spoken-val").textContent = `"${target}" ✓`;
-      title.textContent = "✅ Chuẩn xác! Đang chuyển từ tiếp theo...";
-      title.style.color = "#4ade80";
-      nextBtn.classList.add("hidden");
-      resBox.classList.remove("hidden");
-
-      setTimeout(() => {
-        if (!document.getElementById("word-drill-modal").classList.contains("hidden")) {
-          stepDrillWord(1);
-        }
-      }, 850);
-    } else {
-      document.getElementById("drill-spoken-val").textContent = `"${bestMatch || "(Chưa nghe rõ)"}"`;
-      title.textContent = "✖ Chưa khớp âm — Bấm Thử lại hoặc Tiếp để bỏ qua.";
-      title.style.color = "#f87171";
-      nextBtn.textContent = "Tiếp ›";
-      nextBtn.classList.remove("hidden");
-      resBox.classList.remove("hidden");
-    }
   }
 
+  const isPass = bestScore >= 75;
+  document.getElementById("drill-target-val").textContent = `"${target}"`;
+
+  if (isPass) {
+    document.getElementById("drill-spoken-val").textContent = `"${target}" ✓`;
+    title.textContent = "✅ Chuẩn xác! Đang chuyển từ tiếp theo...";
+    title.style.color = "#4ade80";
+    nextBtn.classList.add("hidden");
+    resBox.classList.remove("hidden");
+
+    setTimeout(() => {
+      if (!document.getElementById("word-drill-modal").classList.contains("hidden")) {
+        stepDrillWord(1);
+      }
+    }, 850);
+  } else {
+    document.getElementById("drill-spoken-val").textContent = `"${bestMatch || "(Chưa nghe rõ)"}"`;
+    title.textContent = "✖ Chưa khớp âm — Thử lại hoặc bấm Tiếp để bỏ qua";
+    title.style.color = "#f87171";
+    nextBtn.textContent = "Tiếp theo ›";
+    nextBtn.classList.remove("hidden");
+    resBox.classList.remove("hidden");
+  }
+}
   // ==================== BẢNG TỪ ĐIỂN MINI KHI CHẠM VÀO TỪ ====================
   window.openDictModal = async (rawWord, contextSentence) => {
     const cleanWord = rawWord.toLowerCase().replace(/[^a-z'-]/g, "");
