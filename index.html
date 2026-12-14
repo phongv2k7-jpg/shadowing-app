@@ -541,21 +541,22 @@
     btn.disabled = true;
     loader.classList.remove("hidden");
 
-    const promptText = `Analyze this YouTube video and extract the spoken English dialogue segmented into complete, natural, grammatically intact sentences for English shadowing practice.
+  const promptText = `Analyze this YouTube video and extract the spoken English dialogue segmented strictly into FULL, COMPLETE SENTENCES exactly as spoken by the speaker.
 Rules:
-1. NEVER cut a sentence in the middle. Each item must be a complete sentence or natural clause ending at a clear pause.
-2. Provide accurate "start" and "end" timestamps in seconds (numbers, e.g., 12.4). Ensure a tiny 0.2s buffer so words are not clipped.
-3. Provide accurate American English IPA transcription ("ipa") and natural Vietnamese translation ("vi") for every sentence.
-4. Also extract the video title ("title") and channel/speaker name ("channel").
+1. Segment ONLY at complete sentence boundaries (periods ".", exclamation marks "!", or question marks "?").
+2. DO NOT split compound or complex sentences at conjunctions like "and", "but", "so", "because", "which", or commas. Keep the entire sentence intact as one single segment regardless of length so the learner can practice long, natural speech flow.
+3. Only split if a speaker pauses for more than 2.5 seconds and starts a genuinely new thought.
+4. Provide accurate "start" and "end" timestamps in seconds (numbers, e.g., 12.4) with a tiny 0.2s buffer at the end so final consonants are not clipped.
+5. Provide accurate American English IPA transcription ("ipa") and natural Vietnamese translation ("vi") for every full sentence.
+6. Also extract the video title ("title") and channel/speaker name ("channel").
 Return strictly valid JSON with this exact schema:
 {
   "title": "Video Title",
   "channel": "Speaker or Channel",
   "sentences": [
-    { "start": 0.0, "end": 4.5, "en": "Complete English sentence.", "ipa": "/.../", "vi": "Bản dịch tiếng Việt." }
+    { "start": 0.0, "end": 6.5, "en": "Complete full English sentence.", "ipa": "/.../", "vi": "Bản dịch tiếng Việt trọn vẹn." }
   ]
 }`;
-
     try {
       const rawJsonText = await callGeminiAutoModel(apiKey, [
         { fileData: { mimeType: "video/mp4", fileUri: cleanYtUrl } },
@@ -1105,13 +1106,12 @@ Return strictly valid JSON with this exact schema:
     }
   };
 
-  function evaluateDrillWord() {
+function evaluateDrillWord() {
     const target = wrongWordsList[drillIdx].toLowerCase().replace(/[^a-z']/g, "");
     const resBox = document.getElementById("drill-result-box");
     const title = document.getElementById("drill-feedback-title");
     const nextBtn = document.getElementById("drill-next-btn");
 
-    // Kiểm tra trong 5 phương án nhận diện & độ tương đồng ngữ âm
     let bestMatch = drillSpoken;
     let bestScore = 0;
 
@@ -1127,23 +1127,30 @@ Return strictly valid JSON with this exact schema:
     });
 
     const isPass = bestScore >= 75;
-    document.getElementById("drill-spoken-val").textContent = isPass
-      ? `"${target}" (Khớp ${bestScore}%)`
-      : `"${bestMatch || "(Chưa nghe rõ)"}"`;
     document.getElementById("drill-target-val").textContent = `"${target}"`;
 
     if (isPass) {
-      title.textContent = "✅ Xuất sắc! Phát âm chuẩn xác.";
+      // Đọc đúng: báo tích xanh và tự động chuyển sang từ tiếp theo sau 0.85 giây
+      document.getElementById("drill-spoken-val").textContent = `"${target}" ✓`;
+      title.textContent = "✅ Chuẩn xác! Đang chuyển từ tiếp theo...";
       title.style.color = "#4ade80";
-      nextBtn.textContent = "Từ tiếp theo ›";
-      nextBtn.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+      resBox.classList.remove("hidden");
+
+      setTimeout(() => {
+        if (!document.getElementById("word-drill-modal").classList.contains("hidden")) {
+          stepDrillWord(1);
+        }
+      }, 850);
     } else {
-      title.textContent = `⚠️ Gần đúng (${bestScore}%) — Thử nhấn mạnh lại âm tiết hoặc bấm Bỏ qua nếu thấy đã chuẩn.`;
-      title.style.color = "#fbbf24";
-      nextBtn.textContent = "✓ Xác nhận đạt ›";
+      // Đọc sai: giữ lại để bấm "Thử lại" hoặc chủ động bấm "Bỏ qua / Tiếp"
+      document.getElementById("drill-spoken-val").textContent = `"${bestMatch || "(Chưa nghe rõ)"}"`;
+      title.textContent = "✖ Chưa khớp âm — Bấm Thử lại hoặc Tiếp để bỏ qua.";
+      title.style.color = "#f87171";
+      nextBtn.textContent = "Tiếp ›";
       nextBtn.classList.remove("hidden");
+      resBox.classList.remove("hidden");
     }
-    resBox.classList.remove("hidden");
   }
 
   // ==================== BẢNG TỪ ĐIỂN MINI KHI CHẠM VÀO TỪ (Ảnh 2) ====================
