@@ -276,6 +276,12 @@
    <div class="studio-fixed-top">
     <div class="active-sentence-card" style="padding: 12px;">
       <div class="sentence-counter" style="margin-bottom: 6px;">
+          <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="pill-ctrl" id="blind-btn" onclick="cycleTextMode()" title="Ẩn chữ để luyện nghe">👁️ Hiện chữ</button>
+            <button class="pill-ctrl" id="bookmark-btn" onclick="toggleBookmark()" title="Lưu câu khó">☆ Lưu</button>
+          </div>
+        </div>
         <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
         <span style="color:var(--accent-amber);font-size:11px;">📖 Chạm từ xem từ điển</span>
       </div>
@@ -1001,20 +1007,36 @@ window.replaySentence = () => {
     document.getElementById("score-card").classList.remove("hidden");
   }
 
-  let userAudioPlayer = null;
-let userAudioPlayer = null;
-window.playUserRecording = () => {
-  if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
-  if (player && typeof player.pauseVideo === "function") player.pauseVideo();
-  if (userAudioPlayer) {
-    userAudioPlayer.pause();
-    userAudioPlayer.currentTime = 0;
-    userAudioPlayer = null;
-  }
-  userAudioPlayer = new Audio(userAudioUrl);
-  userAudioPlayer.onended = () => { userAudioPlayer = null; };
-  userAudioPlayer.play();
-};
+let userAudioPlayer = null, audioCountdownTimer = null;
+  window.playUserRecording = () => {
+    if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
+    if (player && typeof player.pauseVideo === "function") player.pauseVideo();
+    if (userAudioPlayer) {
+      userAudioPlayer.pause();
+      userAudioPlayer.currentTime = 0;
+    }
+    clearInterval(audioCountdownTimer);
+
+    userAudioPlayer = new Audio(userAudioUrl);
+    const labelEl = document.getElementById("user-audio-label");
+
+    userAudioPlayer.onloadedmetadata = () => {
+      let rem = Math.ceil(userAudioPlayer.duration || 1);
+      if (labelEl) labelEl.textContent = `00:0${rem}`;
+      audioCountdownTimer = setInterval(() => {
+        rem = Math.max(0, Math.ceil((userAudioPlayer.duration || 0) - userAudioPlayer.currentTime));
+        if (labelEl) labelEl.textContent = rem > 0 ? `00:${rem < 10 ? "0" + rem : rem}` : "Tự nói";
+      }, 250);
+    };
+
+    userAudioPlayer.onended = () => {
+      clearInterval(audioCountdownTimer);
+      if (labelEl) labelEl.textContent = "Tự nói";
+      userAudioPlayer = null;
+    };
+    userAudioPlayer.play();
+  };
+  
   // ==================== CHẾ ĐỘ LUYỆN RIÊNG TỪNG TỪ BỊ SAI (NÂNG CẤP NGỮ ÂM) ====================
   let drillAlts = [];
 
