@@ -284,14 +284,15 @@
   import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   // DÁN FIREBASE CONFIG CỦA BẠN VÀO ĐÂY (Nếu dùng đồng bộ Google)
-  const firebaseConfig = {
-    apiKey: "DÁN_API_KEY_CỦA_BẠN",
-    authDomain: "DÁN_AUTH_DOMAIN_CỦA_BẠN",
-    projectId: "DÁN_PROJECT_ID_CỦA_BẠN",
-    storageBucket: "DÁN_STORAGE_BUCKET",
-    messagingSenderId: "DÁN_SENDER_ID",
-    appId: "DÁN_APP_ID"
-  };
+  // Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDgLBR54sxhBCqSgMdsV9vhyIKu8fbV4Ps",
+  authDomain: "shadowing-app-c8f4d.firebaseapp.com",
+  projectId: "shadowing-app-c8f4d",
+  storageBucket: "shadowing-app-c8f4d.firebasestorage.app",
+  messagingSenderId: "829437303391",
+  appId: "1:829437303391:web:5129d755d7b25addc259ea"
+};
 
   let auth = null, db = null, currentUser = null, unsubCloud = null;
   try {
