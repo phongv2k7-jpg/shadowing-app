@@ -308,7 +308,7 @@
           <div class="metric-box"><div class="metric-val" id="m-pros">89</div><div class="metric-name">Ngữ điệu</div></div>
         </div>
 
-        <div class="action-circles-row">
+         <div class="action-circles-row">
           <div class="circle-action">
             <div class="circle-score-num" id="score-bottom-num">90</div>
             <span>Điểm</span>
@@ -318,8 +318,12 @@
             <span>Thử lại</span>
           </button>
           <button class="circle-action" onclick="playUserRecording()">
-            <div class="circle-icon">▶</div>
-            <span>Phát</span>
+            <div class="circle-icon">🗣️</div>
+            <span>Tự nói</span>
+          </button>
+          <button class="circle-action" onclick="replaySentence()">
+            <div class="circle-icon" style="background: var(--accent-amber); color: #1a1208;">🔊</div>
+            <span>Nghe gốc</span>
           </button>
           <button class="circle-action" onclick="nextSentence()">
             <div class="circle-icon">⏭</div>
@@ -708,33 +712,62 @@ Return strictly valid JSON with this exact schema:
     openVideo(idx >= 0 ? idx : 0);
   };
 
-  // ==================== YOUTUBE PLAYER FIX ====================
-  function initOrLoadYT(videoId) {
-    if (player && typeof player.loadVideoById === "function") {
-      player.loadVideoById(videoId);
-      setTimeout(() => loadSentence(currentSentenceIdx), 400);
-      return;
+ // ==================== YOUTUBE PLAYER FIX ====================
+function startBoundsWatcher() {
+  clearInterval(segmentTimer);
+  segmentTimer = setInterval(() => {
+    if (!player || typeof player.getCurrentTime !== "function" || !currentVideo) return;
+    const s = currentVideo.sentences[currentSentenceIdx];
+    if (!s) return;
+    const t = player.getCurrentTime();
+    if (t >= s.end - 0.05) {
+      if (isLoop) {
+        player.seekTo(s.start, true);
+      } else {
+        player.pauseVideo();
+        player.seekTo(s.start, true);
+        clearInterval(segmentTimer);
+      }
     }
-    if (window.YT && window.YT.Player) {
-      player = new YT.Player("yt-player", {
-        videoId: videoId,
-        playerVars: {
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          origin: window.location.origin
+  }, 100);
+}
+
+function initOrLoadYT(videoId) {
+  if (player && typeof player.loadVideoById === "function") {
+    player.loadVideoById(videoId);
+    setTimeout(() => loadSentence(currentSentenceIdx), 400);
+    return;
+  }
+  if (window.YT && window.YT.Player) {
+    player = new YT.Player("yt-player", {
+      videoId: videoId,
+      playerVars: {
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+        origin: window.location.origin
+      },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          loadSentence(currentSentenceIdx);
         },
-        events: {
-          onReady: () => {
-            ytReady = true;
-            loadSentence(currentSentenceIdx);
+        onStateChange: (event) => {
+          if (event.data === YT.PlayerState.PLAYING && currentVideo) {
+            const s = currentVideo.sentences[currentSentenceIdx];
+            const cur = player.getCurrentTime();
+            if (cur < s.start - 0.3 || cur >= s.end - 0.1) {
+              player.seekTo(s.start, true);
+            }
+            startBoundsWatcher();
           }
         }
-      });
-    } else {
-      setTimeout(() => initOrLoadYT(videoId), 300);
-    }
+      }
+    });
+  } else {
+    setTimeout(() => initOrLoadYT(videoId), 300);
   }
+}
 
   window.openVideo = (idx) => {
     currentVideo = state.videos[idx];
@@ -813,19 +846,13 @@ Return strictly valid JSON with this exact schema:
   };
 
   window.replaySentence = () => {
-    const s = currentVideo.sentences[currentSentenceIdx];
-    if (player && typeof player.seekTo === "function") {
-      player.seekTo(s.start, true);
-      player.playVideo();
-      clearInterval(segmentTimer);
-      segmentTimer = setInterval(() => {
-        if (player.getCurrentTime && player.getCurrentTime() >= s.end) {
-          if (isLoop) player.seekTo(s.start, true);
-          else { player.pauseVideo(); clearInterval(segmentTimer); }
-        }
-      }, 150);
-    }
-  };
+  const s = currentVideo.sentences[currentSentenceIdx];
+  if (player && typeof player.seekTo === "function") {
+    player.seekTo(s.start, true);
+    player.playVideo();
+    startBoundsWatcher();
+  }
+};
 
   window.speakSlowTTS = () => {
     const utter = new SpeechSynthesisUtterance(currentVideo.sentences[currentSentenceIdx].en);
@@ -978,10 +1005,17 @@ Return strictly valid JSON with this exact schema:
     document.getElementById("score-card").classList.remove("hidden");
   }
 
-  window.playUserRecording = () => {
-    if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
-    new Audio(userAudioUrl).play();
-  };
+  let userAudioPlayer = null;
+window.playUserRecording = () => {
+  if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
+  if (player && typeof player.pauseVideo === "function") player.pauseVideo();
+  if (userAudioPlayer) {
+    userAudioPlayer.pause();
+    userAudioPlayer.currentTime = 0;
+  }
+  userAudioPlayer = new Audio(userAudioUrl);
+  userAudioPlayer.play();
+};
 
   // ==================== CHẾ ĐỘ LUYỆN RIÊNG TỪNG TỪ BỊ SAI (NÂNG CẤP NGỮ ÂM) ====================
   let drillAlts = [];
