@@ -1189,10 +1189,8 @@ Listen to the WAV audio recording and transcribe the English words spoken (lower
     const pros = acc > 0 ? Math.min(100, Math.max(75, Math.round(acc * 0.94 + 6))) : 60;
     const total = Math.round((acc * 0.55) + (comp * 0.20) + (flu * 0.15) + (pros * 0.10));
 
-   const heardEl = document.getElementById("heard-preview");
-  if (heardEl) heardEl.textContent = recognizedText.trim()
-  ? `🎙️ Nghe được: "${recognizedText.trim()}"`
-  : `⚠️ Chưa bắt được giọng nói (Hãy kiểm tra Gemini API Key hoặc nói gần micro hơn).`;
+ const heardEl = document.getElementById("heard-preview");
+    if (heardEl) heardEl.textContent = recognizedText.trim()
       ? `🎙️ Nghe được: "${recognizedText.trim()}"`
       : `⚠️ Chưa bắt được giọng nói (Hãy kiểm tra Gemini API Key hoặc nói gần micro hơn).`;
 
