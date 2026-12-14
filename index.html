@@ -81,53 +81,49 @@
     .spinner { width: 28px; height: 28px; border: 3px solid rgba(139,92,246,0.3); border-top-color: var(--accent-purple); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Studio View - Cố định Video & Thẻ luyện câu, chỉ cuộn danh sách câu */
-  #view-studio { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  .studio-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
-  .studio-video-wrap { position: relative; width: 100%; padding-top: 46%; background: #000; flex-shrink: 0; }
-  .studio-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-  .video-controls-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); font-size: 12px; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
-  .pill-ctrl { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
-  .pill-ctrl.active { border-color: var(--accent-purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.15); }
-  .studio-fixed-top { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
-  .studio-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 95px; display: flex; flex-direction: column; gap: 8px; }
+    /* Studio View - Cố định Video & Thẻ luyện câu ở trên, chỉ cuộn danh sách câu ở dưới */
+    #view-studio { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .studio-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+    .studio-video-wrap { position: relative; width: 100%; padding-top: 46%; background: #000; flex-shrink: 0; }
+    .studio-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .video-controls-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-subtle); font-size: 12px; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+    .pill-ctrl { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
+    .pill-ctrl.active { border-color: var(--accent-purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.15); }
+    .studio-fixed-top { padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; background: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
+    .studio-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 95px; display: flex; flex-direction: column; gap: 8px; }
 
-    .active-sentence-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; }
-    .sentence-counter { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+    .active-sentence-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; }
+    .sentence-counter { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; gap: 6px; }
     .time-tuner { display: flex; align-items: center; gap: 6px; font-size: 11px; background: var(--bg-elevated); padding: 3px 8px; border-radius: 6px; }
     .time-tuner button { background: none; border: none; color: var(--accent-amber); font-weight: 700; cursor: pointer; padding: 0 4px; }
-    .target-words { font-size: 20px; font-weight: 700; line-height: 1.55; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .target-words { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 5px; transition: filter 0.2s; }
     .word-token { padding: 2px 6px; border-radius: 6px; cursor: pointer; border-bottom: 1.5px dashed rgba(255,255,255,0.22); transition: background 0.15s; }
     .word-token:hover { background: rgba(255,255,255,0.08); }
     .word-token.correct { color: #4ade80; background: rgba(34, 197, 94, 0.14); border-bottom: 2px solid #22c55e; }
     .word-token.wrong { color: #f87171; background: rgba(239, 68, 68, 0.18); border-bottom: 2px wavy #ef4444; }
-    .ipa-text { font-size: 13px; color: var(--accent-amber); margin-bottom: 6px; }
-    .vi-text { font-size: 14px; color: var(--text-secondary); line-height: 1.4; }
+    .ipa-text { font-size: 12px; color: var(--accent-amber); margin-bottom: 3px; }
+    .vi-text { font-size: 13px; color: var(--text-secondary); line-height: 1.35; }
 
-    /* Pace & Trancy Score Card (Ảnh 1) */
-    .trancy-score-card { background: #142220; border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
-    .pace-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .pace-subtitle { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 2px; }
-    .pace-headline { font-size: 17px; font-weight: 700; color: #f4f4f6; }
-    .score-pill-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; font-weight: 800; font-size: 16px; padding: 6px 14px; border-radius: 99px; }
-    .pace-badge-row { display: flex; justify-content: space-between; align-items: center; }
-    .pace-tag { background: #263533; color: #e2e8f0; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 99px; }
+    /* Pace & Trancy Score Card */
+    .trancy-score-card { background: #142220; border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .pace-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .pace-headline { font-size: 14px; font-weight: 700; color: #f4f4f6; }
+    .score-pill-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; font-weight: 800; font-size: 14px; padding: 4px 10px; border-radius: 99px; }
+    .pace-tag { background: #263533; color: #e2e8f0; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
     .pace-tag.fast { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .pace-tag.good { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .pace-status-note { font-size: 12px; color: #4ade80; font-weight: 600; }
-    .pace-advice { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+    .pace-advice { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; margin-top: 2px; }
 
-    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .metric-box { background: rgba(0, 0, 0, 0.25); padding: 8px 4px; border-radius: 10px; text-align: center; }
-    .metric-val { font-size: 14px; font-weight: 700; color: #fff; }
-    .metric-name { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .metric-box { background: rgba(0, 0, 0, 0.25); padding: 5px 2px; border-radius: 8px; text-align: center; }
+    .metric-val { font-size: 12.5px; font-weight: 700; color: #fff; }
+    .metric-name { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
 
-    .action-circles-row { display: flex; justify-content: space-around; align-items: center; padding: 4px 0; }
-    .circle-action { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: #e2e8f0; font-size: 12px; cursor: pointer; }
-    .circle-icon { width: 42px; height: 42px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .circle-score-num { height: 42px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #4ade80; }
+    .action-circles-row { display: flex; justify-content: space-around; align-items: center; padding: 2px 0; }
+    .circle-action { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: #e2e8f0; font-size: 11px; cursor: pointer; }
+    .circle-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
 
-    .btn-practice-wrong { width: 100%; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #4ade80; border-radius: 99px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-practice-wrong { width: 100%; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #4ade80; border-radius: 99px; padding: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
     /* Sub List */
     .sub-item { padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid transparent; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -141,7 +137,7 @@
     .mic-btn.recording { background: var(--accent-red); animation: pulse 1.2s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); } 70% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
 
-    /* OVERLAY 1: WORD PRONUNCIATION DRILL (Video mẫu) */
+    /* OVERLAY 1: WORD PRONUNCIATION DRILL */
     .modal-overlay { position: fixed; inset: 0; background: rgba(10, 12, 16, 0.94); z-index: 60; display: flex; flex-direction: column; max-width: 540px; margin: 0 auto; }
     .drill-header { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
     .drill-nav-pill { margin: 14px 16px 0; background: #1c242b; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
@@ -155,7 +151,7 @@
     .drill-result-box { margin: 0 16px 24px; background: #1e252b; border-radius: 14px; padding: 14px; border: 1px solid var(--border-subtle); }
     .drill-compare-row { display: flex; justify-content: space-between; padding: 8px 10px; background: #14191e; border-radius: 8px; margin-top: 8px; font-size: 13.5px; }
 
-    /* OVERLAY 2: MINI DICTIONARY SHEET (Ảnh 2) */
+    /* OVERLAY 2: MINI DICTIONARY SHEET */
     .dict-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 70; display: flex; align-items: flex-end; justify-content: center; }
     .dict-sheet { width: 100%; max-width: 540px; max-height: 78vh; background: #181a20; border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 1px solid var(--border-subtle); padding: 16px 18px 28px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .dict-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; }
@@ -239,12 +235,12 @@
       <div class="ai-loading-box hidden" id="ai-loading">
         <div class="spinner"></div>
         <div style="font-size:14px;font-weight:600;color:#c4b5fd;margin-bottom:4px;">Gemini AI đang xem & nghe video...</div>
-        <div style="font-size:12px;color:var(--text-secondary);">Đang tự động ngắt từng câu hoàn chỉnh, tạo phiên âm IPA và dịch tiếng Việt.</div>
+        <div style="font-size:12px;color:var(--text-secondary);">Đang tự động ngắt trọn vẹn câu nói của nhân vật, tạo phiên âm IPA và dịch tiếng Việt.</div>
       </div>
 
       <div class="helper-card">
         <b>Tính năng thông minh:</b><br/>
-        • AI tự nghe và tách chuẩn từng câu hoàn chỉnh kèm phiên âm IPA & nghĩa tiếng Việt.<br/>
+        • AI tự nghe và ngắt trọn vẹn theo câu nói tự nhiên của nhân vật (không cắt vụn câu ghép).<br/>
         • Chạm vào bất kỳ từ nào trong câu để tra từ điển mini (IPA, từ loại, nghĩa & ví dụ).<br/>
         • Đo tốc độ nói thực tế so với bản gốc và mở phòng luyện riêng các từ đọc sai.
       </div>
@@ -273,70 +269,69 @@
       </div>
     </div>
 
-   <div class="studio-fixed-top">
-    <div class="active-sentence-card" style="padding: 12px;">
-      <div class="sentence-counter" style="margin-bottom: 6px;">
+    <!-- NỬA TRÊN CỐ ĐỊNH: THẺ CÂU + BẢNG ĐIỂM -->
+    <div class="studio-fixed-top">
+      <div class="active-sentence-card">
+        <div class="sentence-counter">
           <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="pill-ctrl" id="blind-btn" onclick="cycleTextMode()" title="Ẩn chữ để luyện nghe">👁️ Hiện chữ</button>
             <button class="pill-ctrl" id="bookmark-btn" onclick="toggleBookmark()" title="Lưu câu khó">☆ Lưu</button>
           </div>
         </div>
-        <span>Câu <b id="cur-idx">1</b>/<b id="total-idx">4</b> (<span id="time-range-label">0:10 - 0:15</span>)</span>
-        <span style="color:var(--accent-amber);font-size:11px;">📖 Chạm từ xem từ điển</span>
+        <div class="target-words" id="target-words"></div>
+        <div class="ipa-text" id="ipa-text"></div>
+        <div class="vi-text" id="vi-text"></div>
       </div>
-      <div class="target-words" id="target-words" style="font-size: 17px; margin-bottom: 4px;"></div>
-      <div class="ipa-text" id="ipa-text" style="font-size: 12px; margin-bottom: 3px;"></div>
-      <div class="vi-text" id="vi-text" style="font-size: 13px;"></div>
+
+      <!-- BẢNG CHẤM ĐIỂM GỌN GÀNG -->
+      <div class="trancy-score-card hidden" id="score-card">
+        <div class="pace-header">
+          <div>
+            <div class="pace-headline" id="pace-headline">Nối từ để khớp người nói</div>
+            <div class="pace-advice" id="pace-advice">Bạn nói xong muộn hơn bản gốc 1.2 giây.</div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            <div class="score-pill-green" id="score-total">90đ</div>
+            <span class="pace-tag" id="pace-tag">Quá chậm</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box"><div class="metric-val" id="m-acc">94</div><div class="metric-name">Chính xác</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-flu">90</div><div class="metric-name">Trôi chảy</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-comp">95</div><div class="metric-name">Đầy đủ</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-pros">89</div><div class="metric-name">Ngữ điệu</div></div>
+        </div>
+
+        <div class="action-circles-row">
+          <button class="circle-action" onclick="toggleRecording()">
+            <div class="circle-icon">↺</div>
+            <span>Thử lại</span>
+          </button>
+          <button class="circle-action" onclick="playUserRecording()">
+            <div class="circle-icon">🗣️</div>
+            <span id="user-audio-label">Tự nói</span>
+          </button>
+          <button class="circle-action" onclick="replaySentence()">
+            <div class="circle-icon" style="background:var(--accent-amber);color:#1a1208;">🔊</div>
+            <span>Nghe gốc</span>
+          </button>
+          <button class="circle-action" onclick="nextSentence()">
+            <div class="circle-icon">⏭</div>
+            <span>Tiếp</span>
+          </button>
+        </div>
+
+        <button class="btn-practice-wrong hidden" id="btn-practice-wrong" onclick="openWordDrill()">
+          🎙️ Luyện <span id="wrong-count-label">3</span> từ sai
+        </button>
+      </div>
     </div>
 
-    <!-- BẢNG CHẤM ĐIỂM GỌN GÀNG -->
-    <div class="trancy-score-card hidden" id="score-card" style="padding: 10px 12px; gap: 8px;">
-      <div class="pace-header" style="align-items: center;">
-        <div>
-          <div class="pace-headline" id="pace-headline" style="font-size: 14px;">Nối từ để khớp người nói</div>
-          <div class="pace-advice" id="pace-advice" style="font-size: 11.5px; margin-top: 2px;">Bạn nói xong muộn hơn bản gốc 1.2 giây.</div>
-        </div>
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-          <div class="score-pill-green" id="score-total" style="font-size: 14px; padding: 4px 10px;">90đ</div>
-          <span class="pace-tag" id="pace-tag" style="font-size: 10px; padding: 2px 8px;">Quá chậm</span>
-        </div>
-      </div>
-
-      <div class="metrics-grid" style="gap: 4px;">
-        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-acc" style="font-size: 12.5px;">94</div><div class="metric-name">Chính xác</div></div>
-        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-flu" style="font-size: 12.5px;">90</div><div class="metric-name">Trôi chảy</div></div>
-        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-comp" style="font-size: 12.5px;">95</div><div class="metric-name">Đầy đủ</div></div>
-        <div class="metric-box" style="padding: 5px 2px;"><div class="metric-val" id="m-pros" style="font-size: 12.5px;">89</div><div class="metric-name">Ngữ điệu</div></div>
-      </div>
-
-      <div class="action-circles-row" style="padding: 2px 0;">
-        <button class="circle-action" onclick="toggleRecording()">
-          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;">↺</div>
-          <span style="font-size:11px;">Thử lại</span>
-        </button>
-        <button class="circle-action" onclick="playUserRecording()">
-          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;">🗣️</div>
-          <span style="font-size:11px;">Tự nói</span>
-        </button>
-        <button class="circle-action" onclick="replaySentence()">
-          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;background:var(--accent-amber);color:#1a1208;">🔊</div>
-          <span style="font-size:11px;">Nghe gốc</span>
-        </button>
-        <button class="circle-action" onclick="nextSentence()">
-          <div class="circle-icon" style="width:36px;height:36px;font-size:14px;">⏭</div>
-          <span style="font-size:11px;">Tiếp</span>
-        </button>
-      </div>
-
-      <button class="btn-practice-wrong hidden" id="btn-practice-wrong" onclick="openWordDrill()" style="padding: 8px; font-size: 13px;">
-        🎙️ Luyện <span id="wrong-count-label">3</span> từ sai
-      </button>
-    </div>
-  </div>
-
-  <div class="studio-scroll">
-    <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Danh sách câu (Cuộn tại đây)</div>
+    <!-- NỬA DƯỚI CUỘN ĐỘC LẬP: DANH SÁCH CÂU -->
+    <div class="studio-scroll">
+      <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Danh sách câu (Chạm từ phía trên để xem từ điển)</div>
       <div id="sub-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
@@ -349,11 +344,11 @@
     </div>
   </div>
 
-  <!-- MODAL 1: LUYỆN PHÁT ÂM TỪNG TỪ SAI (Video mẫu) -->
+  <!-- MODAL 1: LUYỆN PHÁT ÂM TỪNG TỪ SAI -->
   <div id="word-drill-modal" class="modal-overlay hidden">
     <div class="drill-header">
       <button class="icon-btn" onclick="closeWordDrill()">←</button>
-      <div style="font-size:18px;font-weight:700;">Luyện phát âm</div>
+      <div style="font-size:18px;font-weight:700;">Luyện phát âm từng từ</div>
     </div>
 
     <div class="drill-nav-pill">
@@ -368,7 +363,7 @@
     <div class="drill-card">
       <div class="drill-word-big" id="drill-word-text">place</div>
       <div class="drill-ipa" id="drill-word-ipa">/pleɪs/</div>
-      <button class="drill-listen-btn" onclick="speakDrillWord()">🔊 Nghe</button>
+      <button class="drill-listen-btn" onclick="speakDrillWord()">🔊 Nghe mẫu</button>
     </div>
 
     <div class="drill-mic-area">
@@ -378,7 +373,7 @@
 
     <div class="drill-result-box hidden" id="drill-result-box">
       <div id="drill-feedback-title" style="font-size:13.5px;font-weight:700;color:#f87171;">
-        ✖ Tiếp tục luyện tập. Hãy chú ý từng âm.
+        ✖ Tiếp tục luyện tập.
       </div>
       <div class="drill-compare-row">
         <span style="color:#f87171;font-weight:600;">Bạn đã nói</span>
@@ -390,12 +385,12 @@
       </div>
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button class="compare-btn" onclick="toggleDrillRecording()">↺ Thử lại</button>
-        <button class="next-btn-green hidden" id="drill-next-btn" style="flex:1;border-radius:10px;" onclick="stepDrillWord(1)">Từ tiếp theo ›</button>
+        <button class="next-btn-green hidden" id="drill-next-btn" style="flex:1;border-radius:10px;" onclick="stepDrillWord(1)">Tiếp ›</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: BẢNG TỪ ĐIỂN MINI KHI CHẠM VÀO TỪ (Ảnh 2) -->
+  <!-- MODAL 2: BẢNG TỪ ĐIỂN MINI KHI CHẠM VÀO TỪ -->
   <div id="dict-backdrop" class="dict-backdrop hidden" onclick="closeDictModal(event)">
     <div class="dict-sheet" onclick="event.stopPropagation()">
       <div class="dict-top">
@@ -459,20 +454,20 @@
 
   let state = JSON.parse(localStorage.getItem("shadowtube_state")) || {
     videos: DEFAULT_VIDEOS,
-    progress: { lastVideoId: "TED_AI_01", scores: {}, lastIdx: {} }
+    progress: { lastVideoId: "TED_AI_01", scores: {}, lastIdx: {}, bookmarks: {} }
   };
 
   let currentFilter = "All", currentVideo = null, currentSentenceIdx = 0;
   let showVi = true, isLoop = false, speeds = [1.0, 0.75, 1.25], speedIdx = 0;
   let player = null, ytReady = false, segmentTimer = null;
 
-  // Recording & Timing
+  // Recording & Audio
   let isRecording = false, mediaRecorder = null, audioChunks = [], userAudioUrl = null, recognition = null, recognizedText = "";
-  let recordStartTime = 0;
+  let recordStartTime = 0, userAudioPlayer = null, audioCountdownTimer = null;
 
   // Wrong Words Drill State
-  let wrongWordsList = [], drillIdx = 0, isDrillRecording = false, drillRec = null, drillSpoken = "";
-  let dictCache = {}, currentDictWord = "";
+  let wrongWordsList = [], drillIdx = 0, isDrillRecording = false, drillRec = null, drillSpoken = "", drillAlts = [];
+  let dictCache = {}, currentDictWord = "", textMode = 0;
 
   document.getElementById("gemini-key-input").value = localStorage.getItem("shadowtube_gemini_key") || "";
   window.saveApiKey = () => {
@@ -529,7 +524,7 @@
     return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
   }
 
-  // ==================== AI SCANNER: GỬI LINK YOUTUBE CHO GEMINI NGẮT CÂU ====================
+  // ==================== AI SCANNER: NGẮT TRỌN VẸN CÂU NÓI CỦA NHÂN VẬT ====================
   window.scanYouTubeWithAI = async () => {
     const apiKey = document.getElementById("gemini-key-input").value.trim();
     const rawUrl = document.getElementById("imp-url").value.trim();
@@ -545,7 +540,7 @@
     btn.disabled = true;
     loader.classList.remove("hidden");
 
-  const promptText = `Analyze this YouTube video and extract the spoken English dialogue segmented strictly into FULL, COMPLETE SENTENCES exactly as spoken by the speaker.
+    const promptText = `Analyze this YouTube video and extract the spoken English dialogue segmented strictly into FULL, COMPLETE SENTENCES exactly as spoken by the speaker.
 Rules:
 1. Segment ONLY at complete sentence boundaries (periods ".", exclamation marks "!", or question marks "?").
 2. DO NOT split compound or complex sentences at conjunctions like "and", "but", "so", "because", "which", or commas. Keep the entire sentence intact as one single segment regardless of length so the learner can practice long, natural speech flow.
@@ -561,6 +556,7 @@ Return strictly valid JSON with this exact schema:
     { "start": 0.0, "end": 6.5, "en": "Complete full English sentence.", "ipa": "/.../", "vi": "Bản dịch tiếng Việt trọn vẹn." }
   ]
 }`;
+
     try {
       const rawJsonText = await callGeminiAutoModel(apiKey, [
         { fileData: { mimeType: "video/mp4", fileUri: cleanYtUrl } },
@@ -712,158 +708,162 @@ Return strictly valid JSON with this exact schema:
     openVideo(idx >= 0 ? idx : 0);
   };
 
-// ==================== YOUTUBE PLAYER FIX ====================
-function startBoundsWatcher() {
-  clearInterval(segmentTimer);
-  segmentTimer = setInterval(() => {
-    if (!player || typeof player.getCurrentTime !== "function" || !currentVideo) return;
-    const s = currentVideo.sentences[currentSentenceIdx];
-    if (!s) return;
-    const t = player.getCurrentTime();
-    if (t >= s.end - 0.05) {
-      if (isLoop) {
-        player.seekTo(s.start, true);
-      } else {
-        player.pauseVideo();
-        player.seekTo(s.start, true);
-        clearInterval(segmentTimer);
-      }
-    }
-  }, 80);
-}
-
-function initOrLoadYT(videoId) {
-  if (player && typeof player.loadVideoById === "function") {
-    player.loadVideoById(videoId);
-    setTimeout(() => loadSentence(currentSentenceIdx), 400);
-    return;
-  }
-  if (window.YT && window.YT.Player) {
-    player = new YT.Player("yt-player", {
-      videoId: videoId,
-      playerVars: {
-        playsinline: 1,
-        rel: 0,
-        modestbranding: 1,
-        origin: window.location.origin
-      },
-      events: {
-        onReady: () => {
-          ytReady = true;
-          loadSentence(currentSentenceIdx);
-        },
-        onStateChange: (event) => {
-          if (event.data === YT.PlayerState.PLAYING && currentVideo) {
-            const s = currentVideo.sentences[currentSentenceIdx];
-            const cur = player.getCurrentTime();
-            if (cur < s.start - 0.25 || cur >= s.end - 0.1) {
-              player.seekTo(s.start, true);
-            }
-            startBoundsWatcher();
-          }
+  // ==================== YOUTUBE PLAYER: KHÓA CỨNG PHẠM VI CÂU HIỆN TẠI ====================
+  function startBoundsWatcher() {
+    clearInterval(segmentTimer);
+    segmentTimer = setInterval(() => {
+      if (!player || typeof player.getCurrentTime !== "function" || !currentVideo) return;
+      const s = currentVideo.sentences[currentSentenceIdx];
+      if (!s) return;
+      const t = player.getCurrentTime();
+      if (t >= s.end - 0.05) {
+        if (isLoop) {
+          player.seekTo(s.start, true);
+        } else {
+          player.pauseVideo();
+          player.seekTo(s.start, true);
+          clearInterval(segmentTimer);
         }
       }
-    });
-  } else {
-    setTimeout(() => initOrLoadYT(videoId), 300);
+    }, 80);
   }
-}
 
-window.openVideo = (idx) => {
-  currentVideo = state.videos[idx];
-  currentSentenceIdx = state.progress.lastIdx[currentVideo.id] || 0;
-  state.progress.lastVideoId = currentVideo.id;
-  saveState();
+  function initOrLoadYT(videoId) {
+    if (player && typeof player.loadVideoById === "function") {
+      player.loadVideoById(videoId);
+      setTimeout(() => loadSentence(currentSentenceIdx), 400);
+      return;
+    }
+    if (window.YT && window.YT.Player) {
+      player = new YT.Player("yt-player", {
+        videoId: videoId,
+        playerVars: {
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          origin: window.location.origin
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            loadSentence(currentSentenceIdx);
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING && currentVideo) {
+              const s = currentVideo.sentences[currentSentenceIdx];
+              const cur = player.getCurrentTime();
+              if (cur < s.start - 0.25 || cur >= s.end - 0.1) {
+                player.seekTo(s.start, true);
+              }
+              startBoundsWatcher();
+            }
+          }
+        }
+      });
+    } else {
+      setTimeout(() => initOrLoadYT(videoId), 300);
+    }
+  }
 
-  switchView("view-studio");
-  document.getElementById("studio-title").textContent = currentVideo.title;
-  document.getElementById("total-idx").textContent = currentVideo.sentences.length;
+  window.openVideo = (idx) => {
+    currentVideo = state.videos[idx];
+    currentSentenceIdx = state.progress.lastIdx[currentVideo.id] || 0;
+    state.progress.lastVideoId = currentVideo.id;
+    saveState();
 
-  loadSentence(currentSentenceIdx);
-  initOrLoadYT(currentVideo.videoId);
-};
+    switchView("view-studio");
+    document.getElementById("studio-title").textContent = currentVideo.title;
+    document.getElementById("total-idx").textContent = currentVideo.sentences.length;
 
-window.exitStudio = () => {
-  if (player && player.pauseVideo) player.pauseVideo();
-  if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
-  clearInterval(segmentTimer);
-  switchView("view-home");
-};
+    loadSentence(currentSentenceIdx);
+    initOrLoadYT(currentVideo.videoId);
+  };
 
-function renderSubList() {
-  const box = document.getElementById("sub-list");
-  box.innerHTML = "";
-  const vScores = state.progress.scores[currentVideo.id] || {};
-  currentVideo.sentences.forEach((s, i) => {
-    const sc = vScores[i];
-    const div = document.createElement("div");
-    div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
-    div.onclick = () => loadSentence(i);
-    div.innerHTML = `
-      <div>
-        <div style="font-size:13px;font-weight:500;">${i + 1}. ${s.en}</div>
-        <div class="${showVi ? '' : 'hidden'}" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${s.vi}</div>
-      </div>
-      ${sc !== undefined ? `<span class="sub-score-tag">${sc}đ</span>` : ""}
-    `;
-    box.appendChild(div);
-  });
-}
+  window.exitStudio = () => {
+    if (player && player.pauseVideo) player.pauseVideo();
+    if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
+    clearInterval(segmentTimer);
+    clearInterval(audioCountdownTimer);
+    switchView("view-home");
+  };
 
-function loadSentence(idx) {
-  currentSentenceIdx = idx;
-  state.progress.lastIdx[currentVideo.id] = idx;
-  saveState();
+  function renderSubList() {
+    const box = document.getElementById("sub-list");
+    box.innerHTML = "";
+    const vScores = state.progress.scores[currentVideo.id] || {};
+    const bookmarks = state.progress.bookmarks?.[currentVideo.id] || [];
+    currentVideo.sentences.forEach((s, i) => {
+      const sc = vScores[i];
+      const isBm = bookmarks.includes(i);
+      const div = document.createElement("div");
+      div.className = "sub-item" + (i === currentSentenceIdx ? " active" : "");
+      div.onclick = () => loadSentence(i);
+      div.innerHTML = `
+        <div>
+          <div style="font-size:13px;font-weight:500;">${isBm ? "★ " : ""}${i + 1}. ${s.en}</div>
+          <div class="${showVi ? '' : 'hidden'}" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${s.vi}</div>
+        </div>
+        ${sc !== undefined ? `<span class="sub-score-tag">${sc}đ</span>` : ""}
+      `;
+      box.appendChild(div);
+    });
+  }
 
-  const s = currentVideo.sentences[idx];
-  document.getElementById("cur-idx").textContent = idx + 1;
-  document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
-  document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
-  document.getElementById("ipa-text").textContent = s.ipa;
-  document.getElementById("vi-text").textContent = s.vi;
-  document.getElementById("vi-text").classList.toggle("hidden", !showVi);
-  document.getElementById("score-card").classList.add("hidden");
+  function loadSentence(idx) {
+    currentSentenceIdx = idx;
+    state.progress.lastIdx[currentVideo.id] = idx;
+    saveState();
 
-  const wordsWrap = document.getElementById("target-words");
-  wordsWrap.innerHTML = "";
-  s.en.split(/\s+/).forEach(w => {
-    const span = document.createElement("span");
-    span.className = "word-token";
-    span.textContent = w;
-    span.onclick = () => openDictModal(w, s.en);
-    wordsWrap.appendChild(span);
-  });
+    const s = currentVideo.sentences[idx];
+    document.getElementById("cur-idx").textContent = idx + 1;
+    document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
+    document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
+    document.getElementById("ipa-text").textContent = s.ipa;
+    document.getElementById("vi-text").textContent = s.vi;
+    document.getElementById("vi-text").classList.toggle("hidden", !showVi || textMode > 0);
+    document.getElementById("ipa-text").classList.toggle("hidden", textMode > 0);
+    document.getElementById("score-card").classList.add("hidden");
 
-  const isSaved = (state.progress.bookmarks?.[currentVideo.id] || []).includes(idx);
-  const bmBtn = document.getElementById("bookmark-btn");
-  if (bmBtn) { bmBtn.textContent = isSaved ? "★ Đã lưu" : "☆ Lưu"; bmBtn.classList.toggle("active", isSaved); }
+    const wordsWrap = document.getElementById("target-words");
+    wordsWrap.innerHTML = "";
+    s.en.split(/\s+/).forEach(w => {
+      const span = document.createElement("span");
+      span.className = "word-token";
+      span.textContent = w;
+      span.onclick = () => openDictModal(w, s.en);
+      wordsWrap.appendChild(span);
+    });
 
-  renderSubList();
-  replaySentence();
-}
-
-  const isSaved = (state.progress.bookmarks?.[currentVideo.id] || []).includes(idx);
+    const isSaved = (state.progress.bookmarks?.[currentVideo.id] || []).includes(idx);
     const bmBtn = document.getElementById("bookmark-btn");
     if (bmBtn) { bmBtn.textContent = isSaved ? "★ Đã lưu" : "☆ Lưu"; bmBtn.classList.toggle("active", isSaved); }
-  
-window.adjustEndTime = (delta) => {
-  const s = currentVideo.sentences[currentSentenceIdx];
-  s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
-  document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
-  document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
-  saveState();
-  replaySentence();
-};
 
-window.replaySentence = () => {
-  const s = currentVideo.sentences[currentSentenceIdx];
-  if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
-  if (player && typeof player.seekTo === "function") {
-    player.seekTo(s.start, true);
-    player.playVideo();
-    startBoundsWatcher();
+    renderSubList();
+    replaySentence();
   }
-};
+
+  window.adjustEndTime = (delta) => {
+    const s = currentVideo.sentences[currentSentenceIdx];
+    s.end = Math.max(s.start + 1.0, Number((s.end + delta).toFixed(1)));
+    document.getElementById("cur-duration").textContent = `${(s.end - s.start).toFixed(1)}s`;
+    document.getElementById("time-range-label").textContent = `${formatSec(s.start)} - ${formatSec(s.end)}`;
+    saveState();
+    replaySentence();
+  };
+
+  window.replaySentence = () => {
+    const s = currentVideo.sentences[currentSentenceIdx];
+    if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
+    clearInterval(audioCountdownTimer);
+    const labelEl = document.getElementById("user-audio-label");
+    if (labelEl) labelEl.textContent = "Tự nói";
+
+    if (player && typeof player.seekTo === "function") {
+      player.seekTo(s.start, true);
+      player.playVideo();
+      startBoundsWatcher();
+    }
+  };
 
   window.speakSlowTTS = () => {
     const utter = new SpeechSynthesisUtterance(currentVideo.sentences[currentSentenceIdx].en);
@@ -894,11 +894,12 @@ window.replaySentence = () => {
   window.prevSentence = () => { if (currentSentenceIdx > 0) loadSentence(currentSentenceIdx - 1); };
   window.nextSentence = () => { if (currentSentenceIdx < currentVideo.sentences.length - 1) loadSentence(currentSentenceIdx + 1); };
 
-  // ==================== CHẤM ĐIỂM + TỐC ĐỘ NÓI SO VỚI VIDEO GỐC ====================
+  // ==================== CHẤM ĐIỂM + ĐO TỐC ĐỘ NÓI + TỰ ĐỘNG PHÁT LẠI ====================
   window.toggleRecording = async () => {
     if (!isRecording) {
       try {
         if (player && player.pauseVideo) player.pauseVideo();
+        if (userAudioPlayer) { userAudioPlayer.pause(); userAudioPlayer.currentTime = 0; }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         mediaRecorder = new MediaRecorder(stream);
         audioChunks = [];
@@ -963,33 +964,25 @@ window.replaySentence = () => {
     const pros = acc > 0 ? Math.max(55, acc - 2) : 45;
     const total = Math.round((acc * 0.45) + (comp * 0.25) + (flu * 0.15) + (pros * 0.15));
 
-    // Đánh giá tốc độ nói so với video gốc (Ảnh 1)
     const paceTag = document.getElementById("pace-tag");
     const paceHeadline = document.getElementById("pace-headline");
-    const paceStatusNote = document.getElementById("pace-status-note");
     const paceAdvice = document.getElementById("pace-advice");
 
     paceTag.classList.remove("fast", "good");
     if (diff > 0.8) {
       paceTag.textContent = "Quá chậm";
       paceHeadline.textContent = "Nối từ để khớp người nói";
-      paceStatusNote.textContent = "● Cần sửa";
-      paceStatusNote.style.color = "#4ade80";
       paceAdvice.textContent = `Bạn nói xong muộn hơn bản gốc ${diff.toFixed(1)} giây. Hãy nhắm khoảng ${targetDuration.toFixed(1)} giây.`;
     } else if (diff < -0.8) {
       paceTag.textContent = "Quá nhanh";
       paceTag.classList.add("fast");
       paceHeadline.textContent = "Giữ nhịp ngắt nghỉ tự nhiên";
-      paceStatusNote.textContent = "● Cần sửa";
-      paceStatusNote.style.color = "#fbbf24";
       paceAdvice.textContent = `Bạn nói nhanh hơn bản gốc ${Math.abs(diff).toFixed(1)} giây. Hãy nhắm khoảng ${targetDuration.toFixed(1)} giây.`;
     } else {
       paceTag.textContent = "Tốc độ chuẩn";
       paceTag.classList.add("good");
       paceHeadline.textContent = "Nhịp độ khớp với người bản xứ";
-      paceStatusNote.textContent = "✓ Rất tốt";
-      paceStatusNote.style.color = "#4ade80";
-      paceAdvice.textContent = `Thời lượng nói của bạn (${userDuration.toFixed(1)}s) khớp với bản gốc (${targetDuration.toFixed(1)}s).`;
+      paceAdvice.textContent = `Thời lượng nói (${userDuration.toFixed(1)}s) khớp với bản gốc (${targetDuration.toFixed(1)}s).`;
     }
 
     if (!state.progress.scores[currentVideo.id]) state.progress.scores[currentVideo.id] = {};
@@ -997,14 +990,12 @@ window.replaySentence = () => {
     saveState();
     renderSubList();
 
-    document.getElementById("score-total").textContent = total;
-    document.getElementById("score-bottom-num").textContent = total;
+    document.getElementById("score-total").textContent = total + "đ";
     document.getElementById("m-acc").textContent = acc;
     document.getElementById("m-flu").textContent = flu;
     document.getElementById("m-comp").textContent = comp;
     document.getElementById("m-pros").textContent = pros;
 
-    // Nút luyện từ sai
     const btnWrong = document.getElementById("btn-practice-wrong");
     if (wrongWordsList.length > 0) {
       document.getElementById("wrong-count-label").textContent = wrongWordsList.length;
@@ -1014,9 +1005,9 @@ window.replaySentence = () => {
     }
 
     document.getElementById("score-card").classList.remove("hidden");
+    playUserRecording();
   }
 
-let userAudioPlayer = null, audioCountdownTimer = null;
   window.playUserRecording = () => {
     if (!userAudioUrl) { showToast("Bạn chưa thu âm câu này!"); return; }
     if (player && typeof player.pauseVideo === "function") player.pauseVideo();
@@ -1031,7 +1022,7 @@ let userAudioPlayer = null, audioCountdownTimer = null;
 
     userAudioPlayer.onloadedmetadata = () => {
       let rem = Math.ceil(userAudioPlayer.duration || 1);
-      if (labelEl) labelEl.textContent = `00:0${rem}`;
+      if (labelEl) labelEl.textContent = `00:${rem < 10 ? "0" + rem : rem}`;
       audioCountdownTimer = setInterval(() => {
         rem = Math.max(0, Math.ceil((userAudioPlayer.duration || 0) - userAudioPlayer.currentTime));
         if (labelEl) labelEl.textContent = rem > 0 ? `00:${rem < 10 ? "0" + rem : rem}` : "Tự nói";
@@ -1045,10 +1036,8 @@ let userAudioPlayer = null, audioCountdownTimer = null;
     };
     userAudioPlayer.play();
   };
-  
-  // ==================== CHẾ ĐỘ LUYỆN RIÊNG TỪNG TỪ BỊ SAI (NÂNG CẤP NGỮ ÂM) ====================
-  let drillAlts = [];
 
+  // ==================== LUYỆN TỪ LẺ (ĐÚNG TỰ CHUYỂN TỪ MỚI, SAI HIỆN THỬ LẠI/TIẾP) ====================
   function phoneticKey(w) {
     return w.toLowerCase()
       .replace(/[^a-z]/g, "")
@@ -1169,7 +1158,7 @@ let userAudioPlayer = null, audioCountdownTimer = null;
     }
   };
 
-function evaluateDrillWord() {
+  function evaluateDrillWord() {
     const target = wrongWordsList[drillIdx].toLowerCase().replace(/[^a-z']/g, "");
     const resBox = document.getElementById("drill-result-box");
     const title = document.getElementById("drill-feedback-title");
@@ -1193,7 +1182,6 @@ function evaluateDrillWord() {
     document.getElementById("drill-target-val").textContent = `"${target}"`;
 
     if (isPass) {
-      // Đọc đúng: báo tích xanh và tự động chuyển sang từ tiếp theo sau 0.85 giây
       document.getElementById("drill-spoken-val").textContent = `"${target}" ✓`;
       title.textContent = "✅ Chuẩn xác! Đang chuyển từ tiếp theo...";
       title.style.color = "#4ade80";
@@ -1206,7 +1194,6 @@ function evaluateDrillWord() {
         }
       }, 850);
     } else {
-      // Đọc sai: giữ lại để bấm "Thử lại" hoặc chủ động bấm "Bỏ qua / Tiếp"
       document.getElementById("drill-spoken-val").textContent = `"${bestMatch || "(Chưa nghe rõ)"}"`;
       title.textContent = "✖ Chưa khớp âm — Bấm Thử lại hoặc Tiếp để bỏ qua.";
       title.style.color = "#f87171";
@@ -1216,7 +1203,7 @@ function evaluateDrillWord() {
     }
   }
 
-  // ==================== BẢNG TỪ ĐIỂN MINI KHI CHẠM VÀO TỪ (Ảnh 2) ====================
+  // ==================== BẢNG TỪ ĐIỂN MINI KHI CHẠM VÀO TỪ ====================
   window.openDictModal = async (rawWord, contextSentence) => {
     const cleanWord = rawWord.toLowerCase().replace(/[^a-z'-]/g, "");
     if (!cleanWord) return;
@@ -1234,7 +1221,6 @@ function evaluateDrillWord() {
     }
 
     try {
-      // 1. Lấy IPA & Định nghĩa tiếng Anh chuẩn từ Free Dictionary API
       let ipa = "/.../", enDefs = [];
       try {
         const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`);
@@ -1248,7 +1234,6 @@ function evaluateDrillWord() {
         }
       } catch (e) {}
 
-      // 2. Dùng Gemini API dịch nghĩa tiếng Việt, từ loại & tạo ví dụ sát ngữ cảnh như Trancy
       const apiKey = localStorage.getItem("shadowtube_gemini_key") || "";
       let entryData = null;
 
@@ -1270,7 +1255,6 @@ Return strictly valid JSON:
         const jsonStr = await callGeminiAutoModel(apiKey, [{ text: prompt }], true);
         entryData = JSON.parse(jsonStr);
       } else {
-        // Fallback nếu chưa nhập Gemini API Key
         entryData = {
           ipa,
           meanings: enDefs.length ? enDefs.map(item => ({
@@ -1333,7 +1317,6 @@ Return strictly valid JSON:
   };
 
   // ==================== LƯU CÂU KHÓ & CHẾ ĐỘ LUYỆN NGHE ====================
-  let textMode = 0; // 0: Hiện đủ, 1: Ẩn nghĩa Việt & IPA, 2: Ẩn toàn bộ chữ (Luyện nghe)
   window.cycleTextMode = () => {
     textMode = (textMode + 1) % 3;
     const btn = document.getElementById("blind-btn");
@@ -1378,8 +1361,9 @@ Return strictly valid JSON:
       showToast("★ Đã lưu câu vào mục ôn tập!");
     }
     saveState();
+    renderSubList();
   };
-  
+
   renderVideoList();
 </script>
 </body>
